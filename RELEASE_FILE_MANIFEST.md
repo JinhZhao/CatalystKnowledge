@@ -3,7 +3,7 @@
 本清单逐件对**暂存 blob** 计算 SHA256（即真正进入提交的内容），而非工作区字节：仓库配置为 `core.autocrlf=true` 且无 `.gitattributes`，工作区行尾与 blob 可能不同。
 
 - 件数：**80**
-- 字节合计：**6,234,185 B（5.95 MB）**
+- 字节合计：**6,234,344 B（5.95 MB）**
 - 其中新增 `71` 件、修改 `9` 件
 - 清单覆盖范围：仅上述 80 件发布内容。本清单自身与 `RELEASE_CHECKLIST.md` 不在其中（不给自身算哈希）；两者的落点以发布提交的 commit SHA 为准。
 
@@ -14,7 +14,7 @@
 | `.jsonl` | 6 | 3,146,448 |
 | `.py` | 49 | 2,789,679 |
 | `.yaml` | 8 | 145,763 |
-| `.md` | 9 | 119,977 |
+| `.md` | 9 | 120,136 |
 | `.json` | 6 | 29,555 |
 | `(none)` | 1 | 1,804 |
 | `.txt` | 1 | 959 |
@@ -26,7 +26,7 @@
 | 1 | M | 1,804 | `70bf9ce87a3fc027` | `.gitignore` |
 | 2 | A | 3,808 | `adda092adeb538f6` | `CHANGELOG.md` |
 | 3 | M | 11,081 | `eed6d7d703fd886e` | `CONTRIBUTING.md` |
-| 4 | M | 20,230 | `52637605b6ec18ae` | `README.md` |
+| 4 | M | 20,389 | `9d903e1ef5baf897` | `README.md` |
 | 5 | M | 11,347 | `01d34f8379a99775` | `docs/LOCAL_TESTING_GUIDE.md` |
 | 6 | A | 11,821 | `5d50c3b8372a370e` | `docs/expert_feedback/P3_ROUTING_DESIGN.md` |
 | 7 | A | 21,147 | `6497170f6278df4a` | `docs/expert_feedback/normalized/domain_predicate_crosswalk_v0_3.yaml` |
@@ -104,4 +104,8 @@
 | 79 | M | 19,729 | `434ce5442ebed1bb` | `scripts/phase3_f02_e2e_execution.py` |
 | 80 | M | 12,110 | `1c2f0bb2fbe275ef` | `scripts/phase3_repair_rerun.py` |
 
-合计 80 件 / 6,234,185 B。
+合计 80 件 / 6,234,344 B。
+
+本表逐行按**合并后的 main 树**复算过一次（`git ls-tree -r -l` 取字节 + `git cat-file blob` 重算 SHA256，而非只比总量），
+复算暴露的唯一失配是 `README.md` 行——它记录的是清单签发之后又被编辑过一次的状态，已按上表订正。
+「生成器重跑输出与磁盘清单恒等」只证明自洽，不证明对盘，故此处以提交树为唯一真源。
