@@ -1,0 +1,370 @@
+# Catalysis Expert Feedback Schema — Integrated Development Candidate
+# Status: DESIGN_CANDIDATE / NOT_PRODUCTION / NOT_CONNECTED_TO_PIPELINE
+# Version: 0.3.0-candidate
+# Scope: Stage 1, single-document scientific information structuring
+# This package aligns expert domain registries with V1/SSPK and multimodal
+# candidate schemas. Registry definitions are not document-level facts.
+
+schema_metadata:
+  schema_id: catalysis-expert-feedback-integrated
+  version: 0.3.0-candidate
+  lifecycle: development_candidate
+  stage_scope: single_document_structured_extraction
+  stage_2_deferred: [visualization, dashboards, graph_ui, cross_document_synthesis]
+  production_ready: false
+
+imports:
+  domain_registry_manifest: ../docs/expert_feedback/normalized/domain_registry_runtime_v0_3.yaml
+  domain_predicate_crosswalk: ../docs/expert_feedback/normalized/domain_predicate_crosswalk_v0_3.yaml
+  domain_registry_terms: ../docs/expert_feedback/normalized/domain_registry_candidate_v0_2.jsonl
+  adjudications: ../docs/expert_feedback/normalized/expert_adjudications_v0_2.jsonl
+  generic_nodes: catalysis_node_registry_v1.yaml
+  generic_relationships: catalysis_relationship_registry_v1.yaml
+  figure_schema: figure_schema_v1.yaml
+  table_schema: table_schema_v1.yaml
+  evidence_context: evidence_context_schema_v1.yaml
+  extraction_contract: expert_feedback_extraction_contract_v0_1.yaml
+  source_of_truth_note: >
+    Imported registries are candidate reference material. Follow each source
+    reference and lifecycle status. Do not treat a definition, taxonomy edge,
+    example, or reference range as a fact reported by the paper.
+
+information_layers:
+  registry_definition:
+    describes: expert-controlled term, alias, category, field, metric, and guidance
+    creates_document_fact: false
+  document_instance:
+    describes: entity, process, measurement, observation, claim, or evidence actually reported
+    requires_source_anchor: true
+  mapping_edge:
+    describes: link from a document instance to a registry definition
+    field: vocabulary_ref
+  rule: >
+    A registry hit selects interpretation and extraction templates only. Create
+    an instance or relation only when the source document supports it.
+
+enums:
+  MappingStatus: [EXACT_MATCH, SYNONYM_MATCH, AMBIGUOUS, UNMAPPED_CANDIDATE, NOT_APPLICABLE]
+  InformationStatus: [REPORTED, NOT_REPORTED, NOT_EXTRACTED, UNRESOLVED, NOT_APPLICABLE]
+  Origin: [AUTHOR_STATED, DIRECT_OBSERVATION, DERIVED_WITH_EVIDENCE, SYSTEM_INFERRED, EXTERNAL_REFERENCE, UNKNOWN_ORIGIN]
+  EvidencePolarity: [SUPPORTS, CONTRADICTS, QUALIFIES, NEUTRAL, UNASSESSED]
+  VerificationStatus: [UNVERIFIED, STRUCTURE_CHECKED, SEMANTIC_CHECKED, EXPERT_REVIEWED, CONTESTED, INVALIDATED]
+  EvidenceStrength: [STRONG_DIRECT, STRONG_CIRCUMSTANTIAL, MODERATE, WEAK, INSUFFICIENT, CONTRADICTED, UNASSESSED]
+  RecordLifecycle: [CANDIDATE, SOURCE_REVIEW_REQUIRED, EXPERT_CONFIRMED, DEPRECATED]
+
+common_record:
+  required: [record_id, document_id, record_type, information_status, origin, source_anchors]
+  fields:
+    record_id: {type: string}
+    document_id: {type: string}
+    record_type: {type: string}
+    surface_form: {type: string, nullable: true}
+    canonical_label: {type: string, nullable: true}
+    vocabulary_ref:
+      type: object
+      nullable: true
+      fields:
+        registry_id: {type: string}
+        registry_version: {type: string}
+        term_id: {type: string}
+    mapping_status: {type: MappingStatus, default: NOT_APPLICABLE}
+    candidate_matches:
+      type: array
+      item: {vocabulary_ref: object, match_reason: string, confidence: number}
+    information_status: {type: InformationStatus}
+    origin: {type: Origin}
+    extraction_confidence:
+      type: number
+      range: [0.0, 1.0]
+      meaning: model_confidence_in_extraction_only
+    source_anchors:
+      type: array
+      item: SourceAnchor
+      minimum_items: 1
+    provenance:
+      type: object
+      fields: [schema_version, registry_version, prompt_id, prompt_version, extractor_version]
+
+source_anchor:
+  required: [document_id, element_id, element_type]
+  fields:
+    document_id: {type: string}
+    element_id: {type: string}
+    element_type: {type: enum, values: [TEXT_SPAN, PARAGRAPH, TABLE, TABLE_ROW, TABLE_CELL, FIGURE, FIGURE_PANEL, SUPPLEMENTARY_ELEMENT, PAGE_REGION, OTHER]}
+    page: {type: integer, nullable: true}
+    quote: {type: string, nullable: true}
+    table_id: {type: string, nullable: true}
+    row_id: {type: string, nullable: true}
+    cell_id: {type: string, nullable: true}
+    figure_id: {type: string, nullable: true}
+    panel_id: {type: string, nullable: true}
+    bbox: {type: array, items: number, nullable: true, length: 4}
+    locator: {type: string, nullable: true}
+  rules:
+    - anchor_to_smallest_available_source_element
+    - retain_multiple_anchors_when_a_record_is_supported_by_multiple_source_locations
+    - table_cells_and_figure_panels_must_reference_existing_parent_elements
+    - never_invent_page_or_element_ids
+
+canonical_predicates:
+  - {id: SUBCLASS_OF, domain: RegistryTerm, range: RegistryTerm, layer: registry_only}
+  - {id: BELONGS_TO_CATEGORY, domain: RegistryTerm, range: RegistryTerm, layer: registry_only}
+  - {id: HAS_METRIC, domain: CharacterizationTechnique, range: RegistryMetric, layer: registry_only}
+  - {id: MEASURED_AS, domain: RegistryMetric, range: RegistryProperty, layer: registry_only}
+  - {id: HAS_COMPONENT, domain: Catalyst|CatalystSample, range: CatalystComponent, layer: document_instance}
+  - {id: SUPPORTED_ON, domain: Catalyst|CatalystSample|ActiveComponent|CatalystComponent, range: Support, layer: document_instance}
+  - {id: PROMOTED_BY, domain: Catalyst|CatalystSample, range: Promoter, layer: document_instance}
+  - {id: MODIFIED_BY, domain: Catalyst|CatalystSample, range: Promoter, layer: document_instance}
+  - {id: PREPARED_BY, domain: CatalystSample, range: PreparationProcess, layer: document_instance}
+  - {id: USES_TECHNIQUE, domain: CharacterizationProcess, range: CharacterizationTechnique, layer: document_instance}
+  - {id: MEASURED_BY, domain: Measurement, range: CharacterizationTechnique, layer: document_instance}
+  - {id: MEASURES, domain: CharacterizationProcess|PerformanceTest, range: Property|RegistryMetric|PerformanceMetric, layer: document_instance}
+  - {id: ABOUT_SAMPLE, domain: Measurement|Observation|PeakSignal, range: CatalystSample, layer: document_instance}
+  - {id: HAS_CONDITION, domain: Experiment|PreparationProcess|CharacterizationProcess, range: ConditionSet, layer: document_instance}
+  - {id: HAS_VALUE, domain: Measurement|PeakSignal, range: QuantityRecord, layer: document_instance}
+  - {id: SUPPORTED_BY, domain: Claim|Hypothesis, range: Evidence, layer: document_instance}
+  - {id: CHALLENGED_BY, domain: Claim|Hypothesis, range: Evidence, layer: document_instance}
+  - {id: QUALIFIED_BY, domain: Claim|Hypothesis, range: Evidence|Limitation, layer: document_instance}
+  - {id: OBSERVED_IN, domain: Observation|PeakSignal, range: FigurePanel|TableCell|DocumentElement, layer: document_instance}
+  - {id: ASSIGNED_AS, domain: PeakSignal, range: ChemicalSpecies|ActiveSite|Intermediate|OtherEntity, layer: document_instance}
+  - {id: INTERPRETED_AS, domain: Evidence|Observation, range: Claim|Hypothesis, layer: document_instance}
+  - {id: PART_OF_PATHWAY, domain: ReactionStep|Intermediate, range: ReactionPathway, layer: document_instance}
+  - {id: LIMITED_BY, domain: Claim|Hypothesis, range: Limitation, layer: document_instance}
+  - {id: COMBINES_WITH, domain: Element, range: Element, layer: document_instance}
+  - {id: MODIFIES, domain: Promoter, range: ActiveComponent, layer: document_instance}
+  - {id: INTERACTS_WITH_SUPPORT, domain: Promoter, range: Support, layer: document_instance}
+  - {id: HAS_SMSI, domain: Support, range: ActiveComponent, layer: document_instance}
+  - {id: HAS_EMSI, domain: Support, range: ActiveComponent, layer: document_instance}
+  - {id: SYNERGIZES_WITH, domain: Promoter, range: Promoter, layer: document_instance}
+  - {id: COMPOSED_OF, domain: Support, range: Support, layer: document_instance}
+  - {id: HAS_PROPERTY, domain: Catalyst|CatalystSample|CatalystComponent|Support|Promoter, range: PropertyObservation, layer: document_instance}
+  - {id: CHARACTERIZED_BY, domain: ActiveComponent, range: PropertyObservation, layer: document_instance}
+  - {id: CORRELATES_WITH, domain: PropertyObservation, range: PropertyObservation, layer: document_instance}
+  - {id: SITE_OF, domain: PropertyObservation, range: ActiveSite, layer: document_instance}
+  - {id: PROPERTY_MEASURED_BY, domain: RegistryProperty, range: CharacterizationTechnique, layer: registry_only}
+  - {id: CROSS_VALIDATED_BY, domain: RegistryMetric, range: RegistryMetric, layer: registry_only}
+  - {id: COMPUTED_BY, domain: RegistryProperty, range: ComputationalMethod, layer: registry_only}
+  - {id: CONFLICTS_WITH, domain: Claim|Hypothesis|Observation, range: Claim|Hypothesis|Observation, layer: document_instance}
+  - {id: ALTERNATIVE_TO, domain: Hypothesis|AlternativeExplanation, range: Hypothesis|Claim, layer: document_instance}
+  - {id: RAISES_OPEN_QUESTION, domain: Evidence|Claim|DocumentEntity, range: OpenQuestion, layer: document_instance}
+
+relation_record:
+  required: [relation_id, document_id, subject_ref, predicate, object_ref, origin, information_status, source_anchors]
+  fields:
+    relation_id: {type: string}
+    document_id: {type: string}
+    subject_ref: {type: RecordRef}
+    predicate: {type: string, description: Canonical predicate when mapped; otherwise preserve the expert source relation ID.}
+    mapping_status: {type: enum, values: [EXACT, TRANSFORMED, UNRESOLVED_EXTERNAL_TARGET]}
+    unresolved_target_type: {type: string, nullable: true}
+    unresolved_reason: {type: string, nullable: true}
+    object_ref: {type: RecordRef}
+    source_relation_ref: {type: VocabularyRef, nullable: true}
+    directionality: {type: enum, values: [DIRECTED, SYMMETRIC, SOURCE_DIRECTION_UNCLEAR]}
+    qualifiers: {type: object, description: Preserve relation-specific expert edge attributes without flattening them into prose.}
+    origin: {type: Origin}
+    information_status: {type: InformationStatus}
+    source_anchors: {type: array, item: SourceAnchor, minimum_items: 1}
+  rules:
+    - experts_edge_attributes_must_be_preserved_in_typed_qualifiers
+    - source_direction_unclear_requires_candidate_status_or_expert_review
+    - relation_template_is_not_emitted_as_a_paper_edge_without_source_evidence
+
+registry_instance_bindings:
+  - {registry_family: catalyst_type, instance_record_type: Catalyst, binding_field: vocabulary_ref, note: Abstract catalyst/type definition; keep distinct from physical CatalystSample.}
+  - {registry_family: catalyst_type_metric, instance_record_type: Catalyst|CatalystSample, binding_field: typed_attribute_refs, note: Definition identifies an allowed field; create a reported value only with document evidence and its source anchor.}
+  - {registry_family: component_category, instance_record_type: CatalystComponent, binding_field: role_or_category_ref, note: Preserve expert category and actual component mention separately.}
+  - {registry_family: element, instance_record_type: CatalystComponent, binding_field: chemical_element_ref, note: A listed element is not automatically present in a paper sample.}
+  - {registry_family: active_component_metric, instance_record_type: CatalystComponent, binding_field: typed_attribute_refs, note: Attach source-grounded values to the actual active component instance.}
+  - {registry_family: support, instance_record_type: Support, binding_field: vocabulary_ref, note: Route by expert entry_type; do not assume every support-family item is a material.}
+  - {registry_family: support_metric, instance_record_type: Support, binding_field: typed_attribute_refs, note: Preserve support-specific field scope; do not globally merge same-label metrics.}
+  - {registry_family: promoter, instance_record_type: Promoter, binding_field: vocabulary_ref, note: Preserve promoter role/function subtype.}
+  - {registry_family: promoter_metric, instance_record_type: Promoter, binding_field: typed_attribute_refs, note: Preserve promoter-specific field scope and source evidence.}
+  - {registry_family: preparation_technique, instance_record_type: PreparationProcess, binding_field: technique_ref, note: Definition is registry term; process is paper instance.}
+  - {registry_family: preparation_metric, instance_record_type: PreparationProcess, binding_field: parameter_refs, note: Bind reported process parameters to the specific synthesis process/sample.}
+  - {registry_family: property_category, instance_record_type: PropertyObservation, binding_field: property_category_ref, note: Category classifies a property definition; do not emit it as an observed fact.}
+  - {registry_family: property, instance_record_type: PropertyObservation, binding_field: property_ref, note: The property definition is not a reported value.}
+  - {registry_family: characterization_technique, instance_record_type: CharacterizationProcess, binding_field: technique_ref, note: Technique instance needs source evidence and sample/context.}
+  - {registry_family: characterization_metric, instance_record_type: Measurement, binding_field: measured_term_ref, note: Respect technique-scoped composite metric identity.}
+  - {registry_family: reaction_performance, instance_record_type: PerformanceTest|Measurement|QuantityRecord, binding_field: vocabulary_ref, note: Map each performance subtree field to test, condition, timepoint, metric, or value according to its source heading path.}
+  - {registry_family: mechanism_lexicon, instance_record_type: ActiveSite|Intermediate|ReactionPathway|Claim|Hypothesis, binding_field: vocabulary_ref, note: Choose type from source-grounded meaning; a mechanism term hit alone does not assert the mechanism.}
+  - {registry_family: mechanism_taxonomy, instance_record_type: MechanismConcept, binding_field: vocabulary_ref, note: Taxonomy classifies terms; it is not an instance-level scientific claim.}
+
+predicate_mapping_policy:
+  aliases_are_input_only: true
+  aliases:
+    has_value: HAS_VALUE
+    uses_technique: USES_TECHNIQUE
+    prepared_by: PREPARED_BY
+    supported_on: SUPPORTED_ON
+    promoted_by: PROMOTED_BY
+    modified_by: MODIFIED_BY
+    measures: MEASURES
+    about_sample: ABOUT_SAMPLE
+    supported_by: SUPPORTED_BY
+    qualified_by: QUALIFIED_BY
+    subclass_of: SUBCLASS_OF
+    belongs_to_category: BELONGS_TO_CATEGORY
+  registry_predicate_aliases:
+    has_metric: HAS_METRIC
+    measured_as: MEASURED_AS
+  document_predicate_aliases:
+    measured_by: MEASURED_BY
+  requirements:
+    - every_relation_has_subject_predicate_object_and_source_anchor
+    - validate_predicate_domain_and_range
+    - preserve_source_relation_id_and_registry_version_when_mapped
+    - do_not_infer_relation_from_registry_neighborhood_alone
+    - keep_registry_classification_edges_out_of_document_fact_graph
+
+entity_resolution:
+  order: [typed_source_id, exact_expert_label_or_alias, normalized_orthography, same_class_candidates_on_ambiguity, provisional_open_vocabulary]
+  ambiguity:
+    preserve_surface_form: true
+    mapping_status: AMBIGUOUS
+    do_not_choose_by_label_alone: true
+  no_registry_match:
+    continue_normal_structured_extraction: true
+    mapping_status: UNMAPPED_CANDIDATE
+    required: [surface_form, provisional_label, proposed_entity_type, source_anchors]
+    optional: [attributes, relations, candidate_matches, uncertainty_note]
+    never_auto_promote_to_expert_term: true
+  candidate_lifecycle:
+    states: [PROPOSED, PENDING_REVIEW, MAPPED_TO_EXISTING_TERM, APPROVED_NEW_TERM, REJECTED]
+    auto_merge_candidates: false
+    promotion_requires: [reviewer_decision, provenance_check, versioned_registry_update]
+  expansion:
+    load_only_matched_term_and_required_relation_neighborhood: true
+    same_class_expansion_default_hops: 0
+    same_class_expansion_max_hops: 1
+    candidates_are_not_document_facts: true
+
+record_types:
+  CatalystSample:
+    reuse: catalysis_node_registry_v1.yaml#/n1_catalyst_objects/nodes/CatalystSample
+    fields: [sample_name, catalyst_type_ref, component_refs, support_ref, promoter_refs, preparation_ref]
+  PreparationProcess:
+    lifecycle: CANDIDATE
+    fields: [technique_ref, ordered_steps, parameter_refs, atmosphere, duration, source_anchors]
+    links: [CatalystSample-PREPARED_BY-PreparationProcess, PreparationProcess-HAS_CONDITION-ConditionSet]
+  CharacterizationProcess:
+    lifecycle: CANDIDATE
+    fields: [technique_ref, sample_ref, instrument, pretreatment, conditions_ref, measured_registry_terms, source_anchors]
+    links: [CharacterizationProcess-USES_TECHNIQUE-CharacterizationTechnique, CharacterizationProcess-MEASURES-RegistryMetric, Measurement-ABOUT_SAMPLE-CatalystSample]
+  Measurement:
+    fields: [quantity_ref, measured_term_ref, technique_ref, sample_ref, conditions_ref, timepoint_ref, evidence_ref]
+    rules:
+      - a_registry_metric_definition_is_not_an_observed_measurement
+      - only_create_when_source_reports_or_visually_supports_a_result
+  PropertyObservation:
+    fields: [sample_ref, property_ref, quantity_ref, technique_ref, conditions_ref, evidence_ref]
+    rule: create_only_when_the_document_reports_or_supports_the_property_for_a_specific_sample
+  PeakSignal:
+    lifecycle: CANDIDATE
+    use_for: spectroscopy_peak_or_signal_with_individual_assignment_or_interpretation
+    fields:
+      nucleus: {type: string, nullable: true}
+      peak_label: {type: string, nullable: true}
+      chemical_shift: {type: QuantityRecord, nullable: true}
+      assignment: {type: string, nullable: true}
+      assignment_basis: {type: string, nullable: true}
+      integration_or_coupling: {type: string, nullable: true}
+      sample_ref: {type: RecordRef}
+      technique_ref: {type: VocabularyRef}
+      source_anchors: {type: array, item: SourceAnchor}
+      author_interpretation_ref: {type: RecordRef, nullable: true}
+    rules:
+      - preserve_each_reported_peak_separately
+      - assignment_and_author_interpretation_are_distinct_records
+      - omit_unreported_peak_metadata_instead_of_inferring_it
+      - technique_mention_alone_never_creates_a_peak
+  SpectrumTrace:
+    lifecycle: CANDIDATE
+    fields: [spectrum_ref, panel_ref, x_axis, y_axis, raw_trace_ref, digitization_method, digitization_confidence, source_anchors]
+    rules:
+      - distinguish_reported_peak_table_from_digitized_curve_data
+      - preserve_image_or_raw_trace_reference_and_axis_calibration
+      - digitized_values_are_derived_with_evidence_not_author_reported_values
+  PerformanceTest:
+    fields: [reaction_ref, sample_ref, condition_ref, timepoint_refs, performance_measurement_refs, data_origin]
+    links: [PerformanceTest-HAS_CONDITION-ConditionSet, PerformanceTest-MEASURES-PerformanceMetric, Measurement-ABOUT_SAMPLE-CatalystSample]
+  ConditionSet:
+    fields: [raw_condition_text, temperature, pressure, feed_composition, concentration, flow_or_contact_time, atmosphere, solvent, other_conditions, source_anchors]
+  QuantityRecord:
+    reuse: NUM-UNIT-001_and_existing_V1_quantity_record
+    required: [raw_value, source_anchors]
+    fields: [quantity_type, raw_unit, normalized_value, normalized_unit, basis, uncertainty, conditions_ref]
+    invariant: raw_value_and_raw_unit_are_never_overwritten
+  Evidence:
+    reuse: existing_V1_Evidence_and_SSPK_extensions
+    fields: [evidence_type, polarity, evidence_origin, verification_status, extraction_confidence, evidence_strength, source_anchors]
+    rules:
+      - extraction_confidence_is_not_evidence_strength
+      - evidence_strength_defaults_to_UNASSESSED_until_reviewed
+      - every_claim_evidence_link_has_explicit_polarity_or_UNASSESSED
+  Claim:
+    reuse: existing_V1_Claim_or_Assertion
+    fields: [claim_text, author_or_system_origin, target_refs, evidence_refs, limitations, source_anchors]
+    rules:
+      - author_mechanistic_claims_remain_author_stated_claim_or_hypothesis
+      - observations_do_not_automatically_establish_causality
+      - system_inference_is_never_attributed_to_authors
+  InDocumentConflict:
+    lifecycle: CANDIDATE
+    fields: [conflicting_record_refs, conflict_type, description, source_anchors, resolution_status]
+  OpenQuestion:
+    reuse: existing_V1_OpenQuestion_where_compatible
+    fields: [question_text, raised_by_ref, related_claim_refs, source_anchors]
+  AlternativeExplanation:
+    fields: [explanation_text, target_claim_ref, origin, supporting_evidence_refs, source_anchors]
+  MechanismConcept:
+    fields: [vocabulary_ref, source_grounded_mention, claim_or_hypothesis_ref, source_anchors]
+    rule: a_taxonomy_match_does_not_assert_the_mechanism_as_true
+
+multimodal_binding:
+  table:
+    reuse: table_schema_v1.yaml
+    interpretation_context: [caption, hierarchical_header_path, row_label_and_hierarchy, cell_raw_text, applicable_footnotes]
+    create_semantic_records_from_cells_only_with_context: true
+    preserve_cell_anchor_and_raw_text: true
+  figure:
+    reuse: figure_schema_v1.yaml
+    link_visual_observation_to: [panel, sample, technique, quantity, evidence, claim]
+    distinguish: [direct_visual_observation, author_interpretation, system_inference]
+  deduplication:
+    same_reported_measurement_across_text_table_figure: one_semantic_measurement_multiple_source_anchors
+    different_samples_conditions_or_timepoints: never_merge
+
+runtime_loading:
+  trigger: actual_document_mention_or_grounded_visual/table_signal
+  load_sequence:
+    - detect_surface_form_and_anchor
+    - resolve_against_typed_domain_registry
+    - load_matched_term_and_direct_parent
+    - load_only_profile_required_children_relations_and_fields
+    - extract_document_instances_and_source_anchored_relations
+    - validate_domain_range_status_and_provenance
+  efficiency:
+    never_inject_entire_registry: true
+    deduplicate_templates_per_document: true
+    log_loaded_term_ids_and_prompt_tokens: true
+    same_class_candidate_expansion_only_on_ambiguity: true
+
+open_issues:
+  - id: AS-2
+    status: SOURCE_REVIEW_REQUIRED
+    rule: preserve_both_source_values_and_do_not_canonicalize
+  - id: P_PROPERTY_COUNT
+    status: SOURCE_REVIEW_REQUIRED
+    rule: preserve_declared_134_and_observed_133_without_inventing_missing_entry
+  - id: relation_aliases
+    status: NEEDS_SAMPLE_REVIEW
+    rule: aliases_are_candidate_mapping_not_expert_assertion
+
+validation_requirements:
+  - all_references_resolve_or_are_explicitly_external
+  - all_relations_pass_domain_range_validation
+  - all_reported_values_have_source_anchors
+  - all_unmapped_candidates_keep_raw_surface_form_and_provisional_status
+  - registry_definitions_never_become_document_facts_without_source_evidence
+  - figure_table_text_duplicates_share_measurement_only_when_sample_conditions_and_timepoint_match

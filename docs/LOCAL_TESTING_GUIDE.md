@@ -51,7 +51,7 @@ This guide explains how to set up and test the Catalyst Knowledge Expert Kit loc
 ### Step 1: Clone the Repository
 
 ```bash
-git clone https://github.com/JinhZhao/Catalyst-Knowledge-Expert-Kit.git
+git clone https://github.com/JinhZhao/CatalystKnowledge.git
 cd Catalyst-Knowledge-Expert-Kit
 ```
 

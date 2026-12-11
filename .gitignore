@@ -110,3 +110,16 @@ coverage.xml
 # Backup files
 *.backup
 *.old
+
+# --- 文献结构化 Pipeline v1 发布边界 ---
+# 工作流产物层：每次运行重新生成，且不进仓库（含 raw LLM payload、审查 HTML、台账）
+examples/expert_feedback_pilot/output/
+examples/expert_feedback_pilot/output_*/
+examples/expert_feedback_pilot/_work/
+# 原始文献与私有输入：受版权与保密约束，永不入库
+examples/expert_feedback_pilot/input/
+*.zip
+*.docx
+# 注：P05 的两个冻结规程资产位于被忽略的 output_s027/ 下，
+#     属于「入口按固定路径读取的必需资产」，发布时用 git add -f 显式纳入，
+#     不放行整个 output 层（见 RELEASE_CHECKLIST.md）。

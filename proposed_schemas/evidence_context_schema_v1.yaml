@@ -93,12 +93,14 @@ EvidenceContext:
         High confidence means the LLM is sure it extracted correctly.
     evidence_strength:
       type: enum
-      required: true
+      required: false
+      default: UNASSESSED
       enum_ref: "#/EvidenceStrength"
       description: >
         Scientific evidence strength — independent from model confidence.
         A low-confidence extraction can be strong evidence if verified.
         A high-confidence extraction can be weak evidence if circumstantial.
+        Use UNASSESSED until reviewed; extraction confidence must not be copied here.
 
     # Verification
     verification_status:
@@ -153,10 +155,12 @@ Polarity:
     - CONTRADICTS
     - QUALIFIES
     - NEUTRAL
+    - UNASSESSED
   constraint: >
     Polarity MUST be determined by semantic analysis, not keyword matching
-    or numerical similarity alone. When uncertain, use NEUTRAL and flag
-    for expert review.
+    or numerical similarity alone. When the direction cannot be assessed,
+    use UNASSESSED; use NEUTRAL only when the evidence is assessed as neither
+    supporting nor challenging the target claim.
 
 EvidenceOrigin:
   description: "How this evidence was produced"
@@ -181,10 +185,11 @@ EvidenceStrength:
     - WEAK
     - INSUFFICIENT
     - CONTRADICTED
+    - UNASSESSED
   constraint: >
-    This is a scientific judgment, not a model output.
-    Initial assignment may be LLM-suggested but MUST be reviewed by
-    domain expert before use in any scientific conclusion.
+    This is a scientific judgment, not extraction confidence. Default to
+    UNASSESSED. Any model suggestion must be explicitly marked as suggested
+    and reviewed by a domain expert before use in a scientific conclusion.
 
 VerificationStatus:
   description: "Current verification state"
@@ -201,24 +206,18 @@ VerificationStatus:
 # ============================================================
 
 compatibility_mapping:
-  # Existing Schema V1
-  EvidenceContext.evidence_id -> Evidence.evidence_id (Schema V1)
-  EvidenceContext.source_anchors[] -> SourceAnchor (Schema V1)
-  EvidenceContext.target_claim_ids[] -> Assertion/Claim (Schema V1)
-  EvidenceContext.experiment_refs[] -> Experiment (Schema V1)
-  EvidenceContext.quantity_refs[] -> QuantityRecord (NUM-UNIT-001)
-
-  # SSPK Extensions
-  EvidenceContext.polarity -> EvidenceExtended.evidence_polarity (SSPK)
-  EvidenceContext.evidence_strength -> EvidenceExtended.semantic_support_level (SSPK)
-
-  # New cross-references
-  EvidenceContext.figure_refs[] -> FigureRecord (proposed FigureSchemaV1)
-  EvidenceContext.table_refs[] -> TableRecord (proposed TableSchemaV1)
-  EvidenceContext.source_element_ids[] -> DocumentElement (Document IR)
-
-  # Document IR
-  EvidenceContext.quoted_text -> DocumentElement.content (with page/block/line location)
+  mappings:
+    - {from: "EvidenceContext.evidence_id", to: "Evidence.evidence_id", target_schema: "Schema V1"}
+    - {from: "EvidenceContext.source_anchors[]", to: "SourceAnchor", target_schema: "Schema V1"}
+    - {from: "EvidenceContext.target_claim_ids[]", to: "Assertion/Claim", target_schema: "Schema V1 / SSPK"}
+    - {from: "EvidenceContext.experiment_refs[]", to: "Experiment", target_schema: "Schema V1"}
+    - {from: "EvidenceContext.quantity_refs[]", to: "QuantityRecord", target_schema: "NUM-UNIT-001"}
+    - {from: "EvidenceContext.polarity", to: "EvidenceExtended.evidence_polarity", target_schema: "SSPK"}
+    - {from: "EvidenceContext.evidence_strength", to: "EvidenceExtended.semantic_support_level", target_schema: "SSPK"}
+    - {from: "EvidenceContext.figure_refs[]", to: "FigureRecord", target_schema: "proposed FigureSchemaV1"}
+    - {from: "EvidenceContext.table_refs[]", to: "TableRecord", target_schema: "proposed TableSchemaV1"}
+    - {from: "EvidenceContext.source_element_ids[]", to: "DocumentElement", target_schema: "Document IR"}
+    - {from: "EvidenceContext.quoted_text", to: "DocumentElement.content", target_schema: "Document IR", location_fields: [page, block, line]}
 
 # ============================================================
 # Relationship Rules

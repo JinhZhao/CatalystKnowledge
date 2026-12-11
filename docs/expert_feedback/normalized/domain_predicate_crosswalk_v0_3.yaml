@@ -1,0 +1,455 @@
+# GPT semantic adjudication of the 21 expert relation definitions for this development iteration.
+crosswalk:
+  id: expert-to-integrated-predicate-crosswalk
+  version: 0.3.0-candidate
+  lifecycle: GPT_ADJUDICATED_FOR_DESIGN
+  source_contract: domain_registry_contract_v0_1.yaml#/relation_catalog
+  decision_policy: Use conservative semantic mappings. Preserve unresolved external targets and explicit source evidence requirements.
+  human_confirmation_required_for_this_iteration: false
+  scope_note: GPT interpretation for route/extraction design; not a claim of expert endorsement or experimental fact.
+  rows:
+  - source_id: contains
+    source_domain: CatalystType
+    source_range: ActiveComponent
+    source_section: 0-1 §3.1
+    source_edge_attributes:
+    - role
+    - composition_ratio
+    source_semantic_constraint: null
+    source_lifecycle: null
+    source_diagram_direction: directed_as_domain_to_range
+    canonical_predicate: HAS_COMPONENT
+    mapping_status: MAPPED
+    record_layer: document_instance
+    directionality: DIRECTED
+    semantic_definition: Catalyst/type has the specified active component.
+    decision_basis: Source graph and typed endpoints explicitly show catalyst type to active component.
+    guardrail: Keep CatalystType/CatalystSample distinct from a component class; only create a paper edge when source evidence identifies both
+      instances.
+    qualifier_handling: Preserve role and composition_ratio as relation qualifiers.
+    gpt_semantic_adjudication:
+      status: GPT_ADJUDICATED_FOR_DESIGN
+      confidence: HIGH
+      decision: FINAL_CONSERVATIVE_MAPPING
+  - source_id: supported_on
+    source_domain: CatalystType
+    source_range: SupportMaterial
+    source_section: 0-1 §3.1
+    source_edge_attributes:
+    - loading
+    - preparation_context
+    source_semantic_constraint: null
+    source_lifecycle: null
+    source_diagram_direction: directed_as_domain_to_range
+    canonical_predicate: SUPPORTED_ON
+    mapping_status: MAPPED
+    record_layer: document_instance
+    directionality: DIRECTED
+    semantic_definition: Catalyst/type is supported on the specified support material.
+    decision_basis: Source graph explicitly shows CatalystType to SupportMaterial.
+    guardrail: Do not infer a support from catalyst shorthand unless the paper resolves the composition; bind the source-stated subject level.
+    qualifier_handling: Preserve loading and preparation_context as qualifiers or linked preparation facts.
+    gpt_semantic_adjudication:
+      status: GPT_ADJUDICATED_FOR_DESIGN
+      confidence: HIGH
+      decision: FINAL_CONSERVATIVE_MAPPING
+  - source_id: modified_by
+    source_domain: CatalystType
+    source_range: Promoter
+    source_section: 0-1 §3.1
+    source_edge_attributes:
+    - promoter_role
+    - amount
+    source_semantic_constraint: null
+    source_lifecycle: null
+    source_diagram_direction: directed_as_domain_to_range
+    canonical_predicate: MODIFIED_BY
+    mapping_status: MAPPED
+    record_layer: document_instance
+    directionality: DIRECTED
+    semantic_definition: Catalyst/type is modified by a specified promoter.
+    decision_basis: Expert endpoint types and arrow are explicit; use neutral modified_by wording rather than claiming improved performance.
+    guardrail: Does not assert that activity improved or establish a causal mechanism.
+    qualifier_handling: Preserve promoter_role and amount.
+    gpt_semantic_adjudication:
+      status: GPT_ADJUDICATED_FOR_DESIGN
+      confidence: HIGH
+      decision: FINAL_CONSERVATIVE_MAPPING
+  - source_id: prepared_by
+    source_domain: CatalystType
+    source_range: PreparationTechnique
+    source_section: 0-1 §3.1
+    source_edge_attributes:
+    - preparation_record_ref
+    source_semantic_constraint: null
+    source_lifecycle: null
+    source_diagram_direction: directed_as_domain_to_range
+    canonical_predicate: PREPARED_BY
+    mapping_status: MAPPED_WITH_REIFICATION
+    record_layer: document_instance
+    directionality: DIRECTED
+    semantic_definition: A physical catalyst sample was prepared through a particular preparation process.
+    decision_basis: Map the expert type-to-technique template to a source-grounded PreparationProcess instance.
+    guardrail: Do not link a catalyst type directly to a method as a reported preparation event; create process instance and attach technique
+      term.
+    qualifier_handling: Preserve preparation_record_ref as process identity/provenance.
+    gpt_semantic_adjudication:
+      status: GPT_ADJUDICATED_FOR_DESIGN
+      confidence: HIGH
+      decision: FINAL_CONSERVATIVE_MAPPING
+  - source_id: applied_to
+    source_domain: CatalystType
+    source_range: ReactionType
+    source_section: 0-1 §3.1
+    source_edge_attributes: []
+    source_semantic_constraint: null
+    source_lifecycle: external_registry_pending
+    source_diagram_direction: directed_as_domain_to_range
+    canonical_predicate: null
+    mapping_status: UNRESOLVED_EXTERNAL_TARGET
+    record_layer: document_instance
+    directionality: DIRECTED
+    semantic_definition: Catalyst type is applied to a reaction type.
+    decision_basis: Predicate and arrow are in source; ReactionType registry explicitly remains external/pending.
+    guardrail: Keep raw predicate and typed unresolved target; do not invent reaction taxonomy or canonical object ID.
+    qualifier_handling: No edge attributes declared.
+    gpt_semantic_adjudication:
+      status: GPT_ADJUDICATED_FOR_DESIGN
+      confidence: LOW
+      decision: PRESERVE_UNRESOLVED_TYPED_RELATION
+  - source_id: combines_with
+    source_domain: Element
+    source_range: Element
+    source_section: 0-1 §3.2
+    source_edge_attributes:
+    - molar_ratio
+    - combination_type
+    source_semantic_constraint: null
+    source_lifecycle: null
+    source_diagram_direction: undirected_or_not_shown
+    canonical_predicate: COMBINES_WITH
+    mapping_status: MAPPED_SYMMETRIC
+    record_layer: document_instance
+    directionality: SYMMETRIC
+    semantic_definition: Two elements/components are combined in a catalyst composition.
+    decision_basis: Same-type endpoints and undirected source graph support symmetric association.
+    guardrail: Use deterministic canonical endpoint ordering; co-mention alone does not establish combination.
+    qualifier_handling: Preserve molar_ratio and combination_type.
+    gpt_semantic_adjudication:
+      status: GPT_ADJUDICATED_FOR_DESIGN
+      confidence: HIGH
+      decision: FINAL_CONSERVATIVE_MAPPING
+  - source_id: modifies
+    source_domain: Promoter
+    source_range: ActiveComponent
+    source_section: 0-1 §3.2
+    source_edge_attributes:
+    - modification_type
+    source_semantic_constraint: null
+    source_lifecycle: null
+    source_diagram_direction: directed_as_domain_to_range
+    canonical_predicate: MODIFIES
+    mapping_status: MAPPED
+    record_layer: document_instance
+    directionality: DIRECTED
+    semantic_definition: A promoter modifies an active component.
+    decision_basis: Source graph and relation table explicitly direct Promoter to ActiveComponent.
+    guardrail: This records the reported relation; causal mechanism or benefit requires its own author-stated claim/evidence.
+    qualifier_handling: Preserve modification_type.
+    gpt_semantic_adjudication:
+      status: GPT_ADJUDICATED_FOR_DESIGN
+      confidence: HIGH
+      decision: FINAL_CONSERVATIVE_MAPPING
+  - source_id: interacts_with_support
+    source_domain: Promoter
+    source_range: SupportMaterial
+    source_section: 0-1 §3.2
+    source_edge_attributes: []
+    source_semantic_constraint: null
+    source_lifecycle: null
+    source_diagram_direction: undirected_or_not_shown
+    canonical_predicate: INTERACTS_WITH_SUPPORT
+    mapping_status: MAPPED_SYMMETRIC_TYPED
+    record_layer: document_instance
+    directionality: SYMMETRIC
+    semantic_definition: A promoter interacts with a support.
+    decision_basis: Relation table fixes endpoint types; source graph depicts an undirected interaction.
+    guardrail: Serialize endpoint roles as Promoter then Support for stable typing; do not read direction as causality. Keep distinct from SMSI/EMSI.
+    qualifier_handling: No expert edge attributes declared.
+    gpt_semantic_adjudication:
+      status: GPT_ADJUDICATED_FOR_DESIGN
+      confidence: MEDIUM
+      decision: FINAL_CONSERVATIVE_MAPPING
+  - source_id: has_smsi
+    source_domain: SupportMaterial
+    source_range: ActiveComponent
+    source_section: 0-1 §3.2
+    source_edge_attributes:
+    - interaction_strength
+    source_semantic_constraint: null
+    source_lifecycle: null
+    source_diagram_direction: directed_as_domain_to_range
+    canonical_predicate: HAS_SMSI
+    mapping_status: MAPPED_SOURCE_DIRECTION
+    record_layer: document_instance
+    directionality: DIRECTED
+    semantic_definition: Support-material and active-component records are linked by the expert SMSI relation.
+    decision_basis: Source diagram explicitly directs SupportMaterial to ActiveComponent.
+    guardrail: Preserve source direction as a typed edge, not a causal claim; expand SMSI only as the source defines it.
+    qualifier_handling: Preserve interaction_strength without inventing a scale.
+    gpt_semantic_adjudication:
+      status: GPT_ADJUDICATED_FOR_DESIGN
+      confidence: MEDIUM
+      decision: FINAL_CONSERVATIVE_MAPPING
+  - source_id: has_emsi
+    source_domain: SupportMaterial
+    source_range: ActiveComponent
+    source_section: 0-1 §3.2
+    source_edge_attributes:
+    - interaction_strength
+    source_semantic_constraint: null
+    source_lifecycle: null
+    source_diagram_direction: directed_as_domain_to_range
+    canonical_predicate: HAS_EMSI
+    mapping_status: MAPPED_SOURCE_DIRECTION
+    record_layer: document_instance
+    directionality: DIRECTED
+    semantic_definition: Support-material and active-component records are linked by the expert EMSI relation.
+    decision_basis: Source diagram explicitly directs SupportMaterial to ActiveComponent.
+    guardrail: Keep separate from SMSI; do not infer synonymy or a strength scale.
+    qualifier_handling: Preserve interaction_strength without inventing a scale.
+    gpt_semantic_adjudication:
+      status: GPT_ADJUDICATED_FOR_DESIGN
+      confidence: MEDIUM
+      decision: FINAL_CONSERVATIVE_MAPPING
+  - source_id: synergizes_with
+    source_domain: Promoter
+    source_range: Promoter
+    source_section: 0-1 §3.2
+    source_edge_attributes:
+    - synergy_mechanism
+    - molar_ratio
+    source_semantic_constraint: null
+    source_lifecycle: null
+    source_diagram_direction: undirected_or_not_shown
+    canonical_predicate: SYNERGIZES_WITH
+    mapping_status: MAPPED_SYMMETRIC
+    record_layer: document_instance
+    directionality: SYMMETRIC
+    semantic_definition: Two promoters are described as synergistic.
+    decision_basis: Same-type endpoints and undirected graph indicate symmetric pair relation.
+    guardrail: Create only when the source describes synergy; relation alone does not encode a validated mechanism or improved outcome.
+    qualifier_handling: Preserve synergy_mechanism and molar_ratio.
+    gpt_semantic_adjudication:
+      status: GPT_ADJUDICATED_FOR_DESIGN
+      confidence: MEDIUM
+      decision: FINAL_CONSERVATIVE_MAPPING
+  - source_id: composed_of
+    source_domain: SupportMaterial
+    source_range: SupportMaterial
+    source_section: 0-1 §3.2
+    source_edge_attributes: []
+    source_semantic_constraint: null
+    source_lifecycle: null
+    source_diagram_direction: undirected_or_not_shown
+    canonical_predicate: COMPOSED_OF
+    mapping_status: MAPPED_WITH_CONVENTION
+    record_layer: document_instance
+    directionality: DIRECTED
+    semantic_definition: A composite support material is composed of a constituent support material.
+    decision_basis: Directional convention follows the lexical meaning of composed_of; source table has identical endpoint classes but diagram
+      is undirected.
+    guardrail: Use composite-to-constituent only when composition is explicit; otherwise retain unresolved direction. Never conflate with subclass_of.
+    qualifier_handling: No edge attributes declared.
+    gpt_semantic_adjudication:
+      status: GPT_ADJUDICATED_FOR_DESIGN
+      confidence: MEDIUM
+      decision: FINAL_CONSERVATIVE_MAPPING
+  - source_id: subclass_of
+    source_domain: RegistryTerm
+    source_range: RegistryTerm
+    source_section: 0-1 §3.2
+    source_edge_attributes: []
+    source_semantic_constraint: null
+    source_lifecycle: null
+    source_diagram_direction: undirected_or_not_shown
+    canonical_predicate: SUBCLASS_OF
+    mapping_status: MAPPED_TAXONOMY
+    record_layer: registry_only
+    directionality: DIRECTED
+    semantic_definition: A child registry term is a subclass of its parent term.
+    decision_basis: The term itself and the registry parent_refs encode child-to-parent; the overview sketch is non-directional.
+    guardrail: Registry taxonomy only; never emit as a paper fact from a term match.
+    qualifier_handling: No edge attributes declared.
+    gpt_semantic_adjudication:
+      status: GPT_ADJUDICATED_FOR_DESIGN
+      confidence: HIGH
+      decision: FINAL_CONSERVATIVE_MAPPING
+  - source_id: has_property
+    source_domain: CatalystOrSupportOrPromoter
+    source_range: Property
+    source_section: 0-1 §3.3
+    source_edge_attributes:
+    - value_ref
+    - method_ref
+    source_semantic_constraint: null
+    source_lifecycle: null
+    source_diagram_direction: directed_as_domain_to_range
+    canonical_predicate: HAS_PROPERTY
+    mapping_status: MAPPED
+    record_layer: document_instance
+    directionality: DIRECTED
+    semantic_definition: A catalyst, support, or promoter instance has a reported property record.
+    decision_basis: Source relation carries value_ref and method_ref, which are represented as linked observation/measurement records.
+    guardrail: Target a PropertyObservation instance, not just the abstract property definition; require source evidence.
+    qualifier_handling: Preserve value_ref and method_ref links.
+    gpt_semantic_adjudication:
+      status: GPT_ADJUDICATED_FOR_DESIGN
+      confidence: HIGH
+      decision: FINAL_CONSERVATIVE_MAPPING
+  - source_id: characterized_by
+    source_domain: ActiveComponent
+    source_range: Property
+    source_section: 0-1 §3.3
+    source_edge_attributes: []
+    source_semantic_constraint: null
+    source_lifecycle: null
+    source_diagram_direction: directed_as_domain_to_range
+    canonical_predicate: CHARACTERIZED_BY
+    mapping_status: MAPPED_WITH_DISTINCT_SCOPE
+    record_layer: document_instance
+    directionality: DIRECTED
+    semantic_definition: An active-component instance has a source-grounded characterization result for a property.
+    decision_basis: Keep expert predicate distinct from general HAS_PROPERTY; characterization implies a method/evidence context.
+    guardrail: Require an actual characterization record; do not treat the property vocabulary entry as an observed result.
+    qualifier_handling: Attach technique, conditions, quantity, and evidence by references.
+    gpt_semantic_adjudication:
+      status: GPT_ADJUDICATED_FOR_DESIGN
+      confidence: MEDIUM
+      decision: FINAL_CONSERVATIVE_MAPPING
+  - source_id: correlates_with
+    source_domain: Property
+    source_range: Property
+    source_section: 0-1 §3.3
+    source_edge_attributes: []
+    source_semantic_constraint: correlation_is_not_causation
+    source_lifecycle: null
+    source_diagram_direction: undirected_or_not_shown
+    canonical_predicate: CORRELATES_WITH
+    mapping_status: MAPPED_SYMMETRIC
+    record_layer: document_instance
+    directionality: SYMMETRIC
+    semantic_definition: Two properties are reported as correlated.
+    decision_basis: Source explicitly constrains correlation-not-causation and graph is undirected.
+    guardrail: Use canonical pair ordering; do not convert correlation into a causal edge.
+    qualifier_handling: Correlation coefficient/method may be attached only if reported.
+    gpt_semantic_adjudication:
+      status: GPT_ADJUDICATED_FOR_DESIGN
+      confidence: HIGH
+      decision: FINAL_CONSERVATIVE_MAPPING
+  - source_id: site_of
+    source_domain: Property
+    source_range: ActiveSite
+    source_section: 0-1 §3.3
+    source_edge_attributes: []
+    source_semantic_constraint: null
+    source_lifecycle: null
+    source_diagram_direction: directed_as_domain_to_range
+    canonical_predicate: SITE_OF
+    mapping_status: MAPPED_WITH_CAUTION
+    record_layer: document_instance
+    directionality: DIRECTED
+    semantic_definition: A property/characterization record is explicitly associated with or used by the authors to identify an active site.
+    decision_basis: Preserves Property to ActiveSite source endpoint order with a narrow, non-causal definition.
+    guardrail: Do not infer an active site from a property alone; create only when the paper explicitly makes the assignment.
+    qualifier_handling: Keep author origin and supporting evidence on the assignment.
+    gpt_semantic_adjudication:
+      status: GPT_ADJUDICATED_FOR_DESIGN
+      confidence: LOW
+      decision: FINAL_CONSERVATIVE_MAPPING
+  - source_id: measured_by
+    source_domain: Property
+    source_range: CharacterizationTechnique
+    source_section: 0-1 §3.4
+    source_edge_attributes:
+    - pretreatment
+    - in_situ_flag
+    source_semantic_constraint: null
+    source_lifecycle: null
+    source_diagram_direction: directed_as_domain_to_range
+    canonical_predicate: PROPERTY_MEASURED_BY
+    mapping_status: REGISTRY_GUIDANCE_ONLY
+    record_layer: registry_only
+    directionality: DIRECTED
+    semantic_definition: A property definition lists a characterization technique capable of measuring it.
+    decision_basis: The relation is a domain-level property-to-technique template.
+    guardrail: Not a paper measurement. A reported measurement uses CharacterizationProcess and Measurement records.
+    qualifier_handling: Preserve pretreatment and in_situ_flag as allowed-method guidance unless a paper reports their values.
+    gpt_semantic_adjudication:
+      status: GPT_ADJUDICATED_FOR_DESIGN
+      confidence: HIGH
+      decision: FINAL_CONSERVATIVE_MAPPING
+  - source_id: measured_as
+    source_domain: CharacterizationMetric
+    source_range: Property
+    source_section: 0-1 §3.4
+    source_edge_attributes:
+    - uncertainty
+    - quality_level
+    - data_source
+    source_semantic_constraint: null
+    source_lifecycle: null
+    source_diagram_direction: directed_as_domain_to_range
+    canonical_predicate: MEASURED_AS
+    mapping_status: REGISTRY_MAPPING_ONLY
+    record_layer: registry_only
+    directionality: DIRECTED
+    semantic_definition: A technique-scoped characterization metric operationalizes or measures a property definition.
+    decision_basis: Source direction is CharacterizationMetric to Property.
+    guardrail: Definition mapping only; does not assert a reported value or actual measurement event.
+    qualifier_handling: uncertainty, quality_level, and data_source belong on an observed measurement unless source clearly defines them as metric
+      metadata.
+    gpt_semantic_adjudication:
+      status: GPT_ADJUDICATED_FOR_DESIGN
+      confidence: HIGH
+      decision: FINAL_CONSERVATIVE_MAPPING
+  - source_id: cross_validated_by
+    source_domain: CharacterizationMetric
+    source_range: CharacterizationMetric
+    source_section: 0-1 §3.4
+    source_edge_attributes: []
+    source_semantic_constraint: null
+    source_lifecycle: null
+    source_diagram_direction: undirected_or_not_shown
+    canonical_predicate: CROSS_VALIDATED_BY
+    mapping_status: REGISTRY_GUIDANCE_ONLY
+    record_layer: registry_only
+    directionality: SYMMETRIC
+    semantic_definition: Two characterization metrics are designated as cross-validating/complementary.
+    decision_basis: Same-type endpoints and undirected graph support symmetric registry guidance.
+    guardrail: Keep as registry guidance; an actual paper cross-validation needs source-grounded measurements and a validation relation.
+    qualifier_handling: No edge attributes declared.
+    gpt_semantic_adjudication:
+      status: GPT_ADJUDICATED_FOR_DESIGN
+      confidence: MEDIUM
+      decision: FINAL_CONSERVATIVE_MAPPING
+  - source_id: computed_by
+    source_domain: Property
+    source_range: ComputationalMethod
+    source_section: 0-1 §3.4
+    source_edge_attributes: []
+    source_semantic_constraint: null
+    source_lifecycle: external_registry_pending
+    source_diagram_direction: directed_as_domain_to_range
+    canonical_predicate: COMPUTED_BY
+    mapping_status: REGISTRY_GUIDANCE_EXTERNAL_TARGET
+    record_layer: registry_only
+    directionality: DIRECTED
+    semantic_definition: A property definition is associated with a computational method.
+    decision_basis: Source arrow is Property to ComputationalMethod; method registry is external/pending.
+    guardrail: Keep predicate mapping but leave method vocabulary target unresolved until an identified method is source-grounded.
+    qualifier_handling: No edge attributes declared.
+    gpt_semantic_adjudication:
+      status: GPT_ADJUDICATED_FOR_DESIGN
+      confidence: MEDIUM
+      decision: FINAL_CONSERVATIVE_MAPPING

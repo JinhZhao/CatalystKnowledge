@@ -1,0 +1,148 @@
+{
+  "template_id": "SQ-CARD-v0.1",
+  "title": "中文科学问题卡模板（三篇催化文献全文提取用，最多 10 个字段）",
+  "version": "0.1.0-candidate",
+  "derived_from": {
+    "note": "本模板不新增平行 Schema：字段语义一律引用已批准的 LIT-K12-v0.1 模板与其 authority.referenced_assets；每条科学问题是一张卡，卡内字段总数固定为 10。",
+    "parent_template": "output_s027/p01_literature_template/literature_template.yaml (LIT-K12-v0.1, sha256 前16 99c2a2fb33312f87)",
+    "modules_used": {
+      "K03": "研究背景及科学问题（author_stated_motivation / research_gap / scientific_hypothesis / abstract_problem_statement / system_synthesized_problem）",
+      "K08": "科研认知知识（七类：Scientific Claim / Mechanistic Explanation / Scientific Hypothesis / Research Contribution / Research Limitation / Research Gap / Future Direction）",
+      "K11": "文献综合知识（headline_claims / knowledge_gaps）",
+      "K12": "原文证据（element_id + page + locator + 逐字回盘状态）"
+    },
+    "global_rules_inherited": [
+      "no_fabrication：无原文依据时写 fill_state=EMPTY_NOT_REPORTED 或 NOT_ATTEMPTED_SYNTHESIS，不得补值、不得填占位 0",
+      "evidence_binding：每条知识携带 element_id，IR 不在场记 quote_verbatim=NOT_FOUND_IN_IR",
+      "physical_equivalence：等价按物理量不按书写单位（40 bar = 4 MPa），原始写法与标准化表达并列保留",
+      "sample_identity：同标签不同来源/条件/Ref. 不自动合并；不同样品不得写进同一张卡",
+      "open_extension：允许追加原文报告但模板未预定义的专业属性，落 open_extensions 并带证据；不强制任何字段有值"
+    ]
+  },
+  "card_field_count_limit": 10,
+  "fields": [
+    {
+      "name": "question_id",
+      "zh": "科学问题编号",
+      "type": "string",
+      "rule": "形如 SQ-01；一篇内唯一，不跨篇复用。"
+    },
+    {
+      "name": "question_statement",
+      "zh": "科学问题陈述",
+      "type": "string",
+      "rule": "一句完整、可独立读懂的中文陈述，含研究对象与要回答的变量关系；不得只写关键词或只抄英文原句。"
+    },
+    {
+      "name": "question_kind",
+      "zh": "问题类型",
+      "type": "enum",
+      "values": [
+        "MECHANISM_QUESTION 机理性问题（为什么/如何通过）",
+        "STRUCTURE_PROPERTY_QUESTION 结构—性能关系问题",
+        "ACTIVITY_SELECTIVITY_QUESTION 活性/选择性/效率优化问题",
+        "SYNTHESIS_METHOD_QUESTION 制备或合成方法学问题",
+        "STABILITY_DEACTIVATION_QUESTION 稳定性/失活/寿命问题",
+        "CHARACTERIZATION_INFERENCE_QUESTION 表征判据与推断有效性问题",
+        "SCOPE_GENERALIZATION_QUESTION 适用范围与可推广性问题",
+        "OTHER_REPORTED 其他原文提出的问题"
+      ],
+      "rule": "按原文内容选择；同一篇内同类问题可多张卡。类型不是专家 Schema 的新谓词，只作人读分组。"
+    },
+    {
+      "name": "origin_layer",
+      "zh": "来源层",
+      "type": "enum",
+      "values": [
+        "AUTHOR_EXPLICIT 作者原文直接提出问题或用问句/whether 从句明确表述",
+        "AUTHOR_IMPLIED 作者通过动机、目标或未解瓶颈间接提出（必须引用承载该意图的原文句子）",
+        "SYSTEM_SYNTHESIZED 系统全文归纳所得（不得写成作者原话，必须逐字引文另放 source_evidence）"
+      ],
+      "rule": "三态之一。区分作者直接陈述、作者解释与系统推断是本页的硬性要求；无法确定时填 SYSTEM_SYNTHESIZED 并在 needs_expert_confirm 写原因。"
+    },
+    {
+      "name": "catalyst_samples",
+      "zh": "关联催化剂样品",
+      "type": "array",
+      "item": {
+        "sample_id": "规范化样品身份（可空）",
+        "surface_form": "原文写法，原样保留",
+        "role": "样品在该问题中的角色（研究对象/对照/参照）",
+        "element_ids": "支撑该身份的原文 element_id 列表"
+      },
+      "rule": "一张卡只允许属于同一样品身份；不同样品的问题拆成不同卡。禁止按数值相近猜归属。"
+    },
+    {
+      "name": "evidence_experiments",
+      "zh": "相关实验依据",
+      "type": "array",
+      "item": {
+        "experiment": "实验或测试内容（归纳表述，可含多个相关实验）",
+        "technique": "表征/测试方法原文写法",
+        "result": "该实验对该问题给出的结果",
+        "conditions": "关键条件（温度/压力/气氛/比例/时间等，原文写法）",
+        "element_ids": "原文 element_id 列表",
+        "figure_or_table_ref": "原文出现的图号/表号写法（如 Table 1、Fig. 3），无则留空"
+      },
+      "rule": "一条科学问题可以包含多条实验依据；每条都要能回指原文元素。"
+    },
+    {
+      "name": "key_values_conditions",
+      "zh": "关键数值与条件",
+      "type": "array",
+      "item": {
+        "quantity": "物理量名称",
+        "raw_expression": "原文数值+单位写法，逐字保留",
+        "normalized_expression": "标准化表达（含换算），与原始写法并列",
+        "sample": "该数值归属的样品原文写法",
+        "element_ids": "原文 element_id 列表"
+      },
+      "rule": "不得由模型补零、补区间、补单位；等价换算按物理量而非书写形式判。"
+    },
+    {
+      "name": "author_explanation",
+      "zh": "作者解释与机理主张",
+      "type": "object",
+      "item": {
+        "statement": "作者对该问题给出的解释/机理/假设（中文归纳）",
+        "category": "七类认知类别之一：Scientific Claim / Mechanistic Explanation / Scientific Hypothesis / Research Contribution / Research Limitation / Research Gap / Future Direction",
+        "origin_note": "作者直接陈述 / 作者解释性推论 / 系统推断，三者必须写明",
+        "element_ids": "原文 element_id 列表"
+      },
+      "rule": "原文没有解释时整个对象留空并把 fill_state 记 EMPTY_NOT_REPORTED，不得用常识补造机理。"
+    },
+    {
+      "name": "source_evidence",
+      "zh": "原文证据",
+      "type": "array",
+      "item": {
+        "document_id": "FU003 / FU003-SI1 / DOC009 / FU001-SI1 之一",
+        "element_id": "IR 元素号",
+        "page": "页码（SI 无页码时留空，不猜）",
+        "quote": "逐字引文或其截断（上限 260 字符）",
+        "quote_verbatim": "脚本回填的核对结果：FOUND_NORMALIZED / FOUND_DEHYPHENATED / NOT_FOUND_IN_IR / NOT_IN_IR_ELEMENT_SET",
+        "locator": "IR 给出的定位信息（无则空）"
+      },
+      "rule": "quote 必须来自所标 element 的原文；quote_verbatim 由脚本回盘核对，模型自述不算证据。"
+    },
+    {
+      "name": "review_status",
+      "zh": "状态与待确认",
+      "type": "object",
+      "item": {
+        "fill_state": "REPORTED / PARTIAL / EMPTY_NOT_REPORTED / NOT_ATTEMPTED_SYNTHESIS / NOT_PROVIDED_IN_SI",
+        "needs_expert_confirm": "需要催化专家裁定的点，逐条列",
+        "open_issues": "仍无法确定的科学问题或证据缺口",
+        "notes": "规范化与归纳说明（改写了什么、为什么）"
+      },
+      "rule": "无原文依据的字段必须在这里留痕，不得沉默消失。SI 未涉及的类别如实填 NOT_PROVIDED_IN_SI。"
+    }
+  ],
+  "prohibited": [
+    "不得为填满字段编造内容、补数值、补机理、补研究局限或未来方向",
+    "不得把不同样品的记录混进同一张卡",
+    "不得把系统归纳写成作者原话",
+    "不得用历史抽取结果作为首次提取的依据",
+    "不得引入 Schema 未声明的谓词当作文献事实"
+  ]
+}

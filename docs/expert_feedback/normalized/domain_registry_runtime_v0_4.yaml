@@ -1,0 +1,489 @@
+# Runtime routing manifest aligned to integrated candidate Schema v0.4.
+runtime_registry:
+  id: catalyst-domain-runtime-candidate
+  version: 0.4.0-candidate
+  lifecycle: candidate_not_production
+  terms_file: domain_registry_candidate_v0_2.jsonl
+  adjudications_file: expert_adjudications_v0_2.jsonl
+  term_record_count_including_templates_and_taxonomy: 1291
+  source_seed_count_including_performance_nodes: 1219
+  relation_catalog_ref: domain_registry_contract_v0_1.yaml#/relation_catalog
+  runtime_structure_relations:
+  - id: subclass_of
+    direction: child_term --SUBCLASS_OF--> parent_term
+  - id: belongs_to_category
+    direction: entity_term --BELONGS_TO_CATEGORY--> category_term
+  - id: has_metric
+    direction: technique_or_entity_type --HAS_METRIC--> metric_definition
+  - id: has_field
+    direction: record_group --HAS_FIELD--> field_definition
+  - id: measured_as
+    direction: characterization_metric --MEASURED_AS--> property
+    note: Use with a source-grounded measurement instance; do not imply an observed value from the definition alone.
+  - id: has_feature
+    direction: CharacterizationProcess --HAS_FEATURE--> CharacterizationFeature
+  - id: assigned_as
+    direction: CharacterizationFeature --ASSIGNED_AS--> source-grounded assignment target
+  - id: observed_in
+    direction: CharacterizationFeature --OBSERVED_IN--> FigurePanel|TableCell|DocumentElement
+  generic_science_schema_refs:
+    nodes: ../../../proposed_schemas/catalysis_node_registry_v1.yaml
+    relationships: ../../../proposed_schemas/catalysis_relationship_registry_v1.yaml
+    evidence_context: ../../../proposed_schemas/evidence_context_schema_v1.yaml
+    extraction_contract: ../../../proposed_schemas/expert_feedback_extraction_contract_v0_1.yaml
+  semantic_review_status: GPT_ADJUDICATED_FOR_DESIGN
+  integrated_schema_ref: ../../../proposed_schemas/catalysis_expert_feedback_schema_v0_4.yaml
+  predicate_crosswalk_ref: domain_predicate_crosswalk_v0_3.yaml
+  production_ready: false
+  characterization_feature_model_ref: ../../../proposed_schemas/catalysis_expert_feedback_schema_v0_4.yaml#/record_types/CharacterizationFeature
+  technique_feature_templates_ref: ../../../proposed_schemas/catalysis_expert_feedback_schema_v0_4.yaml#/technique_feature_templates
+  modality_feature_profiles_ref: ../../../proposed_schemas/catalysis_expert_feedback_schema_v0_4.yaml#/characterization_feature_components/ModalityFeatureProfiles
+registry_families:
+- catalyst_type
+- catalyst_type_metric
+- component_category
+- element
+- active_component_metric
+- support
+- support_metric
+- promoter
+- promoter_metric
+- preparation_technique
+- preparation_metric
+- property_category
+- property
+- characterization_technique
+- characterization_metric
+- mechanism_lexicon
+- mechanism_taxonomy
+- reaction_performance
+identity_and_matching:
+  term_identity: '{registry_id}:{registry_version}:{term_id}'
+  characterization_metric_identity: characterization_metric:{registry_version}:{technique_id}::{metric_id}
+  match_order:
+  - exact_source_id_in_typed_registry
+  - exact_expert_label_or_explicit_alias
+  - normalized_unicode_and_orthography
+  - same_class_candidates_for_recall_only
+  - open_vocabulary_candidate_with_source_text
+  ambiguity_policy:
+  - bare_ids_are_never_globally_resolved
+  - same_label_different_scope_is_not_a_merge_instruction
+  - technique_and_entity_context_must_disambiguate_candidates
+  - unresolved_mentions_keep_raw_text_and_candidate_refs
+  - source_evidence_is_required_before_creating_a_document_instance
+lazy_loading:
+  on_exact_or_alias_hit:
+    load:
+    - matched_term
+    - direct_parent_terms
+    - direct_child_terms_only_if_required_by_the_hit_profile
+    - attributes_and_relations_referenced_by_selected_profile
+    - source_guidance_for_the_selected_term
+  same_class_expansion:
+    mode: retrieve_on_ambiguous_or_low_confidence_match_only
+    default_hops: 0
+    maximum_hops: 1
+    candidates_are_not_document_facts: true
+  no_hit:
+    preserve_original_mention: true
+    allow_provisional_entity_label: true
+    provisional_status: UNMAPPED_CANDIDATE
+    never_auto_promote_to_expert_term: true
+  efficiency_guard:
+    never_inject_entire_registry_into_prompt: true
+    deduplicate_shared_templates_per_document: true
+    log_loaded_term_ids_and_prompt_tokens: true
+extraction_profiles:
+- profile_id: catalyst_composition_and_preparation
+  candidate_record_types: [CatalystSample, Catalyst, CatalystComponent, ActiveSite, Support, Promoter, PreparationProcess, ConditionSet, QuantityRecord, Evidence]
+  trigger_families:
+  - catalyst_type
+  - component_category
+  - element
+  - support
+  - promoter
+  - preparation_technique
+  relation_catalog_refs:
+  - contains
+  - supported_on
+  - modified_by
+  - prepared_by
+  - combines_with
+  - modifies
+  - interacts_with_support
+  - has_smsi
+  - has_emsi
+  - synergizes_with
+  - composed_of
+  load_targets:
+  - active_component
+  - element
+  - support_entry_by_entry_type
+  - promoter
+  - preparation_parameter_templates
+  context_required:
+  - sample_identity
+  - composition_or_loading_if_reported
+  - preparation_conditions
+  - evidence_anchor
+  rule: Use the exact hit's entry type and local relations; do not flatten all children to a prose summary.
+- profile_id: characterization_measurement
+  candidate_record_types: [CharacterizationProcess, CharacterizationFeature, Measurement, PropertyObservation, PeakSignal, SpectrumTrace, QuantityRecord, Evidence, Observation, Claim]
+  trigger_families:
+  - characterization_technique
+  - characterization_metric
+  - property
+  relation_catalog_refs:
+  - has_metric
+  - measured_by
+  - measured_as
+  - cross_validated_by
+  load_targets:
+  - hit_technique_metrics_only
+  - matched_technique_feature_template
+  - reported_property
+  - method_conditions
+  - sample
+  - evidence
+  context_required:
+  - sample_identity
+  - pretreatment
+  - measurement_conditions
+  - instrument_or_method
+  - figure_table_or_text_anchor
+  rule: A technique hit loads that technique's metrics, not the complete characterization catalog. Use technique_id plus metric_id for identity.
+  feature_rule: Use generic CharacterizationFeature for source-reported signals, peaks, bands, edges, ions/fragments, diffraction reflections,
+    thermal events, adsorption points, image features, or elemental maps; load only the matched technique template.
+  canonical_relation_refs:
+  - USES_TECHNIQUE
+  - MEASURES
+  - HAS_FEATURE
+  - HAS_VALUE
+  - ABOUT_SAMPLE
+  - OBSERVED_IN
+  - ASSIGNED_AS
+- profile_id: solid_state_nmr_peak_and_assignment
+  candidate_record_types: [CharacterizationProcess, CharacterizationFeature, PeakSignal, Measurement, QuantityRecord, Evidence, Observation, Claim, Hypothesis]
+  trigger_ids:
+  - characterization_technique:SS_NMR
+  relation_catalog_refs:
+  - has_metric
+  - measured_by
+  - measured_as
+  load_targets:
+  - SS_NMR_scoped_metrics
+  - CharacterizationFeature
+  - PeakSignal_NMR_specialization
+  - sample
+  - measurement_conditions
+  - evidence
+  - claim
+  peak_fields:
+  - nucleus
+  - chemical_shift_value
+  - reported_unit
+  - peak_or_signal_label
+  - assignment
+  - assignment_basis
+  - integration_or_coupling_if_reported
+  interpretation_fields:
+  - author_interpretation
+  - claim_or_hypothesis_type
+  - supporting_or_challenging_evidence
+  source_anchor_granularity:
+  - figure_panel
+  - table_cell_or_row
+  - text_span
+  rules:
+  - Preserve each reported peak/shift as a measurement or observation with raw value and unit.
+  - Keep peak assignment and author interpretation as separate source-grounded statements.
+  - Link interpretation to Evidence and Assertion/Hypothesis using the generic science schema.
+  - Do not infer a peak, assignment, or mechanism from a technique name alone.
+  - NMR is a technique-specific specialization of the generic CharacterizationFeature model; it is not the only spectrum/characterization route.
+  - NMR is one technique-specific specialization of the generic characterization feature model; other spectroscopy and characterization routes
+    use the same base feature structure.
+- profile_id: reaction_performance_measurement_chain
+  candidate_record_types: [PerformanceTest, ConditionSet, Measurement, QuantityRecord, Evidence, Observation, Claim]
+  trigger_families:
+  - reaction_performance
+  - property
+  relation_catalog_refs:
+  - applied_to
+  - has_property
+  - measured_by
+  load_targets:
+  - reaction_definition
+  - catalyst_sample
+  - test
+  - reaction_conditions
+  - measurement_timepoint
+  - performance_metric
+  - quantity
+  - evidence
+  context_required:
+  - raw_value
+  - raw_unit
+  - basis
+  - temperature
+  - pressure
+  - feed_or_concentration
+  - flow_or_contact_time
+  - timepoint_or_steady_state
+  rules:
+  - Bind every value to its test/sample/conditions/timepoint as reported.
+  - Keep raw_value, raw_unit, raw_text, basis and source anchor; never overwrite them during normalization.
+  - Treat reference ranges as guidance, never as reported measurements.
+- profile_id: mechanism_argument_and_evidence
+  candidate_record_types: [MechanismConcept, ActiveSite, Intermediate, ReactionPathway, ReactionStep, Observation, Evidence, Assertion, Claim, Hypothesis, Limitation, NegativeResult, OpenQuestion, InDocumentConflict, AlternativeExplanation]
+  trigger_families:
+  - mechanism_lexicon
+  - mechanism_taxonomy
+  - characterization_technique
+  - property
+  generic_nodes:
+  - Observation
+  - Evidence
+  - Assertion
+  - Claim
+  - Hypothesis
+  - Experiment
+  - Limitation
+  - NegativeResult
+  - OpenQuestion
+  - InDocumentConflict
+  generic_relation_schema_ref: ../../../proposed_schemas/catalysis_relationship_registry_v1.yaml
+  rules:
+  - Keep an observation distinct from the author's causal/mechanistic claim.
+  - Connect evidence as supporting, contradicting, or qualifying a claim with source and polarity.
+  - Preserve limitations, alternative explanations, negative results, disagreement and uncertainty.
+  - System inference is explicitly labeled and is never attributed to the authors.
+source_and_lifecycle:
+  every_term_requires_source_refs: true
+  expert_reference_ranges_are_guidance_only: true
+  raw_expert_cells_are_preserved_in_seed: true
+  source_review_required_ids:
+  - AS-2
+  source_review_required_findings:
+  - property P_* category composition totals 133 while declared total is 134; source counting rule is not derivable from metric type/unit alone
+  architecture_review_required_before_production: true
+relation_output_contract:
+  crosswalk_ref: domain_predicate_crosswalk_v0_3.yaml
+  emit_fields:
+  - subject_ref
+  - predicate
+  - object_ref
+  - mapping_status
+  - directionality
+  - qualifiers
+  - origin
+  - information_status
+  - source_anchors
+  preserve_source_relation_id: true
+  do_not_emit_unresolved_relation_as_canonical: true
+  symmetric_edge_storage: one canonical edge with deterministic endpoint ordering; preserve source endpoints in provenance
+  registry_only_relations_are_not_document_facts: true
+route_design_input:
+  status: READY_FOR_P3_ROUTE_AND_EXTRACTION_DESIGN
+  sequence:
+  - source_segment_detection_with_anchor
+  - typed_registry_match
+  - load_matched_term_and_scoped_neighborhood
+  - select_one_or_more_domain_profiles
+  - extract_document_instances_and_relations
+  - validate_source_status_type_and_provenance
+  - retain_unmapped_or_ambiguous_records
+  lazy_loading: load only exact/alias hit, direct parent, profile-required children, relation templates and source guidance
+  budget_policy: measure on real samples in P3; do not set arbitrary global expansion or token thresholds yet
+  shared_templates: deduplicate within one document extraction
+characterization_feature_routing:
+  generic_record_type: CharacterizationFeature
+  trace_record_type: SpectrumTrace
+  template_groups_ref: ../../../proposed_schemas/catalysis_expert_feedback_schema_v0_4.yaml#/technique_feature_templates
+  modality_feature_profiles_ref: ../../../proposed_schemas/catalysis_expert_feedback_schema_v0_4.yaml#/characterization_feature_components/ModalityFeatureProfiles
+  expert_registry_coverage: 36 techniques; 128 explicit technique-scoped metrics plus one open metric template
+  supported_metric_value_shapes:
+  - scalar
+  - enum
+  - text
+  - bool
+  - curve
+  - source_open_value
+  load_rule: After actual technique/modality hit, load its scoped metrics and one matching feature-template group only.
+  context_disambiguation:
+    mass_spectrometry: Distinguish catalyst characterization from GC-MS/LC-MS reaction-product analysis using sample, experiment, caption, and
+      table context.
+    image_or_map: Treat microscopy images and elemental maps as image/map features with ROI, scale, sample, and source anchors; do not force them
+      into spectrum peaks.
+    curve: Preserve trace axes and raw source; digitized points are DERIVED_WITH_EVIDENCE and remain distinguishable from author-reported values.
+  no_exact_metric: Preserve raw feature/parameter label and structured value; use UNMAPPED_CANDIDATE rather than forcing a neighboring expert
+    metric.
+# Knowledge-driven extraction task planning (P5-S02.5 B3+B4, PI-ruled 2026-12-05).
+# Expert knowledge relations guide which retrieval tasks are planned; they are recorded as
+# guidance only and never become document facts. Every rule predicate below is a
+# document_instance predicate of Schema v0.4 and its declared endpoint families must intersect
+# that predicate's domain/range, otherwise the planner reports the rule as skipped.
+knowledge_driven_task_planning:
+  id: catalyst-knowledge-driven-task-planning
+  version: 1.0.0-candidate
+  lifecycle: candidate_not_production
+  added_by: P5-S02.5-B3-B4
+  planner_ref: ../../../examples/expert_feedback_pilot/tools/extraction_task_planner.py
+  authority:
+    expert_relations_guide_extraction: true
+    expert_relations_are_not_document_facts: true
+    registry_only_relations_never_become_document_facts: true
+    predicates_must_be_schema_document_instance: true
+    endpoint_families_must_satisfy_schema_domain_range: true
+    ungroundable_endpoints_are_reported_not_invented: true
+    schema_modified_for_these_rules: false
+    crosswalk_modified_for_these_rules: false
+    has_metric_crosswalk_row_added: false
+  grounding:
+    candidate_source: registry_routes_matched_in_this_document
+    family_to_record_type_ref: ../../../proposed_schemas/catalysis_expert_feedback_schema_v0_4.yaml#/registry_instance_bindings
+    predicate_contract_ref: ../../../proposed_schemas/catalysis_expert_feedback_schema_v0_4.yaml#/canonical_predicates
+    deduplicate_with_catalog_tasks: true
+    task_rows_are_plans_only: true
+  profiles:
+    characterization_measurement:
+      rules:
+      - rule_id: KDT-CM-01
+        intent: "表征技术 → 测量对象检索"
+        predicate: HAS_FEATURE
+        subject_families: [characterization_technique]
+        object_families: []
+        anchor_families: [characterization_technique]
+        expert_relation_guidance: [has_feature, assigned_as, observed_in]
+        guidance_layer: registry_only
+        endpoint_gap_note: "CharacterizationFeature is not instance-boundable from any registry family, so the feature side must be found in the document text."
+      - rule_id: KDT-CM-02
+        intent: "表征技术 → 测量指标检索"
+        predicate: MEASURES
+        subject_families: [characterization_technique]
+        object_families: []
+        anchor_families: [characterization_technique]
+        expert_relation_guidance: [has_metric]
+        guidance_layer: registry_only
+        endpoint_gap_note: "The expert edge technique HAS_METRIC metric_definition is registry_only; the legal document_instance edge from a characterization process is MEASURES, and Property, RegistryMetric and PerformanceMetric are not instance-boundable from any registry family, so the measured metric must be read out of the document."
+      - rule_id: KDT-CM-03
+        intent: "表征技术 → 属性检索"
+        predicate: HAS_PROPERTY
+        subject_families: [catalyst_type, component_category, element, support, promoter, active_component_metric, support_metric, promoter_metric, catalyst_type_metric]
+        object_families: [property, property_category]
+        anchor_families: [characterization_technique, characterization_metric]
+        expert_relation_guidance: [measured_as, has_metric]
+        guidance_layer: registry_only
+      - rule_id: KDT-CM-04
+        intent: "指标 → 数值与单位检索"
+        predicate: HAS_VALUE
+        subject_families: [characterization_metric]
+        object_families: [reaction_performance]
+        anchor_families: [characterization_metric]
+        expert_relation_guidance: [has_metric, measured_as]
+        guidance_layer: registry_only
+        endpoint_gap_note: "QuantityRecord is instance-boundable only through the reaction_performance family, so spectroscopy and microscopy values usually arrive as a subject-only plan."
+      - rule_id: KDT-CM-05
+        intent: "指标 → 样品关联检索"
+        predicate: ABOUT_SAMPLE
+        subject_families: [characterization_metric]
+        object_families: [catalyst_type_metric]
+        anchor_families: [characterization_metric]
+        expert_relation_guidance: [about_sample]
+        guidance_layer: registry_only
+      - rule_id: KDT-CM-06
+        intent: "指标 → 测量条件关联检索"
+        predicate: HAS_CONDITION
+        subject_families: [characterization_technique]
+        object_families: []
+        anchor_families: [characterization_technique, characterization_metric]
+        expert_relation_guidance: [method_conditions, pretreatment]
+        guidance_layer: registry_only
+        endpoint_gap_note: "ConditionSet is not instance-boundable from any registry family, and HAS_CONDITION accepts no Measurement subject, so instrument conditions are planned from the characterization process."
+      - rule_id: KDT-CM-07
+        intent: "技术与技术之间 → 交叉验证证据检索"
+        predicate: CORRELATES_WITH
+        subject_families: [property, property_category]
+        object_families: [property, property_category]
+        anchor_families: [characterization_technique]
+        expert_relation_guidance: [cross_validated_by]
+        guidance_layer: registry_only
+        semantics: "Cross-validation is expressed as two distinct property observations reported by different techniques; the techniques themselves have no legal document_instance edge."
+        endpoint_gap_note: "No document_instance predicate exists between two CharacterizationProcess records."
+    solid_state_nmr_peak_and_assignment:
+      rules:
+      - rule_id: KDT-NMR-01
+        intent: "固体核磁 → 峰与信号特征检索"
+        predicate: HAS_FEATURE
+        subject_families: [characterization_technique]
+        object_families: []
+        anchor_families: [characterization_technique]
+        anchor_term_ids: [characterization_technique:SS_NMR]
+        anchor_scope_note: "This profile triggers only on characterization_technique:SS_NMR, and the rule endpoint routes are scoped to that technique."
+        expert_relation_guidance: [has_feature, observed_in]
+        guidance_layer: registry_only
+        endpoint_gap_note: "CharacterizationFeature and PeakSignal are not instance-boundable from any registry family."
+      - rule_id: KDT-NMR-02
+        intent: "核磁指标 → 化学位移数值与单位检索"
+        anchor_term_ids: [characterization_technique:SS_NMR]
+        predicate: HAS_VALUE
+        subject_families: [characterization_metric]
+        object_families: []
+        anchor_families: [characterization_metric]
+        expert_relation_guidance: [has_metric]
+        guidance_layer: registry_only
+        endpoint_gap_note: "QuantityRecord is instance-boundable only through reaction_performance, never through a spectroscopy metric."
+      - rule_id: KDT-NMR-03
+        intent: "峰 → 归属与解释对象检索"
+        anchor_term_ids: [characterization_technique:SS_NMR]
+        predicate: ASSIGNED_AS
+        subject_families: []
+        object_families: [mechanism_lexicon]
+        anchor_families: [characterization_metric]
+        expert_relation_guidance: [assigned_as]
+        guidance_layer: registry_only
+        endpoint_gap_note: "The assignment subject is a CharacterizationFeature, which is not instance-boundable; the assignment target is grounded from mechanism lexicon hits."
+    reaction_performance_measurement_chain:
+      rules:
+      - rule_id: KDT-RP-01
+        intent: "催化性能 → 性能结果数值与单位检索"
+        predicate: HAS_VALUE
+        subject_families: [reaction_performance]
+        object_families: [reaction_performance]
+        anchor_families: [reaction_performance]
+        expert_relation_guidance: [has_metric, measured_by]
+        guidance_layer: registry_only
+      - rule_id: KDT-RP-02
+        intent: "催化性能 → 样品关联检索"
+        predicate: ABOUT_SAMPLE
+        subject_families: [reaction_performance]
+        object_families: [catalyst_type_metric]
+        anchor_families: [reaction_performance]
+        expert_relation_guidance: [about_sample]
+        guidance_layer: registry_only
+      - rule_id: KDT-RP-03
+        intent: "催化性能 → 被测性能指标检索"
+        predicate: MEASURES
+        subject_families: [reaction_performance]
+        object_families: []
+        anchor_families: [reaction_performance]
+        expert_relation_guidance: [performance_metric]
+        guidance_layer: registry_only
+        endpoint_gap_note: "PerformanceMetric, Property and RegistryMetric are not instance-boundable from any registry family."
+      - rule_id: KDT-RP-04
+        intent: "催化性能 → 反应条件关联检索"
+        predicate: HAS_CONDITION
+        subject_families: [preparation_technique]
+        object_families: []
+        anchor_families: [reaction_performance]
+        expert_relation_guidance: [applied_to, reaction_conditions]
+        guidance_layer: registry_only
+        endpoint_gap_note: "HAS_CONDITION accepts no PerformanceTest subject, so test conditions cannot be planned from the performance hit itself; this is a schema-side gap reported for expert review."
+    mechanism_argument_and_evidence:
+      rules: []
+      scope_decision: "The PI-authorized rule set covers characterization and performance retrieval only; no mechanism-planning semantics are added in this round."
+  uncovered_profiles:
+  - profile_id: catalyst_composition_and_preparation
+    reason: "Already planned from the declared expert relation catalog; knowledge-driven rules would duplicate it."
+  - profile_id: mechanism_argument_and_evidence
+    reason: "Awaiting PI ruling on mechanism-argument semantics and the Assertion record type."

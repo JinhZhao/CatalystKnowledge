@@ -23,7 +23,8 @@ from typing import Any, Dict, Optional
 
 # Set LLM credentials (SiliconFlow API)
 os.environ['LLM_API_BASE'] = 'https://api.siliconflow.cn/v1'
-os.environ['LLM_API_KEY'] = 'sk-axbgbaleimmmpyepwhbgnpldiesqfmwerrwvxbxnscczspdv'
+if not os.environ.get("LLM_API_KEY"):
+    raise SystemExit("LLM_API_KEY is not set. Credentials are no longer embedded in this repo; export LLM_API_KEY (and optionally LLM_API_BASE / LLM_MODEL) before running.")
 os.environ['LLM_MODEL'] = 'deepseek-ai/DeepSeek-V4-Flash'
 
 PROJECT_ROOT = Path(r"D:\Knowledge_World")
