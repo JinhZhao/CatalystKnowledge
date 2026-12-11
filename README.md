@@ -1,397 +1,357 @@
-# Catalyst Knowledge Expert Kit
+# Catalysis Literature Structuring Pipeline
 
-**Version**: 0.1.0  
-**Release Date**: 2026-11-07  
-**Status**: Engineering Baseline — Expert Trial
+**Version**: 1.0.0
+**Release Date**: 2026-12-11
+**Status**: Engineering-validated on three real papers — scientific accuracy **not** independently human-reviewed
+**Previous name**: Catalyst Knowledge Expert Kit (v0.1.0, kept as history)
 
----
+Automates the conversion of a single catalysis paper (main text + SI/attachments) into an
+expert-reviewable knowledge archive: strict-schema records and relations, entity/fact
+normalization, seven-category author cognition, full-text knowledge template, scientific
+question cards, tiered candidate relations, and one HTML review page per paper.
 
-## Overview
-
-The Catalyst Knowledge Expert Kit is an automated pipeline for extracting structured scientific knowledge from catalysis research literature. It combines LLM-based text extraction, vision-language model (VLM) figure analysis, and rigorous evidence verification to produce machine-readable knowledge graphs from scientific papers.
-
-**Key Capabilities:**
-- Extract 6 dimensions of scientific knowledge from paper text (catalyst design, characterization, performance, mechanism, structure-activity, reliability)
-- Analyze figures using VLM (Qwen3-VL-32B) to extract scientific observations
-- Parse tables and associate figures/tables with textual mentions
-- Verify all extracted data against source text with evidence tracking
-- Generate interactive HTML reports for expert review
-- Build knowledge graphs with provenance tracking
-
-**Current Status:**
-- ✅ Framework validated on F02 (Cu/BN photothermal catalysis paper)
-- ✅ 141 VLM figure records extracted and verified
-- ✅ 6-dimension text extraction operational
-- ⚠️ Table OCR not executed in baseline run (detected but not parsed)
-- ⚠️ Arbitrary PDF input requires manual MinerU pre-processing
+Everything the pipeline emits is labelled with its extraction source and a verdict state
+(`VALID` / `FAILED` / `NOT_EXTRACTED` / `NOT_REPORTED` / `UNASSESSED`). Nothing is presented
+as verified science.
 
 ---
 
-## For Domain Experts (Catalysis Researchers)
+## What this pipeline actually does
 
-### What You Can Do
+One entry point runs a **fixed ten-stage workflow per document**:
 
-1. **Refine Extraction Prompts**
-   - Modify `config/prompts/science_extraction_v2.yaml` to improve how scientific content is extracted
-   - Add domain-specific guidance for catalyst terminology, reaction conditions, etc.
-   - Adjust the six extraction dimensions to better match your research area
+| Stage | Name | Paid |
+|---|---|---|
+| P01 | Full-document input and parsing (Document IR) | no |
+| P02 | Expert-knowledge routing + structured extraction + strict exit | **yes** |
+| P03 | Entity normalization, fact assembly, graph construction | no |
+| P04 | Seven-category author cognition extraction | **yes** |
+| P07 | Full-text knowledge archive (template slots K01–K12, filled item by item) | **yes** |
+| P08 | Final knowledge archive merge | no |
+| P09 | Normalized entities / facts / cognition / relations (NORM-P01–P04) | no |
+| P10 | Candidate relation tiering and open-relation admission | no |
+| P05 | LLM full-text understanding and scientific question cards | **yes** |
+| P06 | Unified archive integration, evidence linking, HTML generation | no |
 
-2. **Adjust Physical Plausibility Checks**
-   - Edit `config/audit_anchors.yaml` to update realistic ranges for catalysis quantities
-   - Add new quantity types relevant to your domain
+Stage preconditions are hard-wired: a stage whose inputs are missing produces nothing and is
+recorded as `BLOCKED` with the reason. Failures are never papered over with empty artefacts.
 
-3. **Extend Quantity Definitions**
-   - Modify `config/quantity_definitions.yaml` to add new unit conversions or validation rules
-   - Define domain-specific quantities not in the baseline
+Three properties are invariants, not preferences:
 
-4. **Propose Schema Extensions**
-   - Refine proposed schemas in `proposed_schemas/` for figures, tables, and evidence
-   - These are candidates for future production use
+- **Strict exit** — first-pass extraction plus any declared repair rounds are unioned and then
+  re-checked by the **unmodified** schema validator. Terminal states are only `VALID` or `FAILED`.
+  The schema is never relaxed, and information is never deleted to manufacture a pass.
+- **Append-only fusion** — historical strict rows are supplied back row by row keyed on `row_uid`
+  with a hash; block replacement of the strict export was removed from the production path.
+- **Verbatim evidence** — every quote must be re-findable in the exact element text that was sent
+  to the model (after ligature/hyphenation normalisation). PDF layout damage therefore produces
+  `FAILED` items rather than fabricated citations.
 
-5. **Review HTML Reports**
-   - Open `examples/F02/F02_knowledge_report_v3.html` to see extracted knowledge
-   - Verify scientific accuracy of extracted data
-   - Report discrepancies via GitHub Issues
+### Knowledge layers
 
-### What You Cannot Modify
-
-The following are **framework code** and must not be modified by domain experts:
-- `src/**` — Core pipeline logic, adapters, schema validation
-- `scripts/**` — Pipeline execution scripts (except HTML generator)
-- `tests/**` — Test suite
-- `config/pipeline*.yaml` — Pipeline configuration and DAG
-- HTML report generator logic
-
-**If you discover a bug in framework code**, please submit a GitHub Issue with the label `framework-bug`. Do NOT attempt to modify these files directly.
+- **Knowledge graph**: records, relations, evidence and unresolved items in JSONL, plus normalized
+  entities, canonical facts, canonical relations (`EXPLICIT` / `CANDIDATE` / `UNRESOLVED`) and
+  tiered open relations (`STANDARD` / `AUDIT_ONLY` / `OPEN`).
+- **Seven categories of author cognition**: Scientific Claim, Mechanistic Explanation, Scientific
+  Hypothesis, Research Contribution, Research Limitation, Research Gap, Future Direction.
+  These are the authors' epistemic status, not the extractor's opinion, and limitations or gaps
+  are never invented from common sense — if the paper does not state one, it is recorded as such.
+- **Full-text understanding**: a frozen 10-field Chinese scientific-question card template, plus
+  the K01–K12 single-document knowledge template.
+- **Expert review HTML**: one self-contained review page per paper. These pages are generated at
+  runtime and are **not** committed to this repository; their structure is described in
+  `examples/expert_feedback_pilot/SINGLE_DOCUMENT_WORKFLOW.md`.
 
 ---
 
-## Quick Start
+## Installation
 
-### Prerequisites
-
-- Python 3.11+
-- SiliconFlow API key (for LLM and VLM access)
-- MinerU installed separately (for PDF pre-processing)
-
-### Installation
+Requires Python 3.11+.
 
 ```bash
-# Clone the repository
-git clone https://github.com/JinhZhao/Catalyst-Knowledge-Expert-Kit.git
-cd Catalyst-Knowledge-Expert-Kit
-
-# Create virtual environment
-python -m venv venv
-source venv/bin/activate  # On Windows: venv\Scripts\activate
-
-# Install dependencies
+git clone https://github.com/JinhZhao/CatalystKnowledge.git
+cd CatalystKnowledge
+python -m venv .venv
+source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-
-# Set up API credentials
-export LLM_API_KEY="your-siliconflow-api-key"
-export LLM_API_BASE="https://api.siliconflow.cn/v1"
-export LLM_MODEL="deepseek-ai/DeepSeek-V3"
 ```
 
-### Running the Pipeline
+## Configuration
 
-**Note**: The current pipeline requires MinerU pre-processing. Arbitrary PDF input is not fully automated.
-
-#### Option 1: Use F02 Example (Already Processed)
-
-The F02 example is pre-processed and ready for demonstration:
+Credentials come from the environment only. No key is embedded anywhere in this repository.
 
 ```bash
-# Generate HTML report from existing F02 data
-python scripts/generate_html_knowledge_report_v3.py
-
-# Open the report
-# On Windows: start examples/F02/F02_knowledge_report_v3.html
-# On Mac/Linux: open examples/F02/F02_knowledge_report_v3.html
+export LLM_API_KEY="..."                                  # required for paid stages
+export LLM_API_BASE="https://<your-openai-compatible-endpoint>/v1"
+export LLM_MODEL="DeepSeek-Flash"                          # extraction model used for validation
 ```
 
-#### Option 2: Process a New PDF (Requires MinerU)
+`examples/expert_feedback_pilot/pilot_config.yaml` pins the knowledge assets the pipeline reads:
+
+| Asset | Path |
+|---|---|
+| Schema | `proposed_schemas/catalysis_expert_feedback_schema_v0_4.yaml` (0.4.1-candidate) |
+| Runtime registry (5 extraction profiles) | `docs/expert_feedback/normalized/domain_registry_runtime_v0_4.yaml` (0.4.0-candidate) |
+| Term dictionary | `docs/expert_feedback/normalized/domain_registry_candidate_v0_2.jsonl` (1278 indexed terms) |
+| Adjudications | `docs/expert_feedback/normalized/expert_adjudications_v0_2.jsonl` |
+| Routing design | `docs/expert_feedback/P3_ROUTING_DESIGN.md` |
+| Full-text procedure (P05, frozen) | `examples/expert_feedback_pilot/output_s027/sq_three_docs/{SQ_TEMPLATE.json,SQ_EXTRACTION_SKILL.md}` |
+
+Routing is exact-name plus alias scanning only — no fuzzy matching and no LLM involvement in
+routing. The five profiles are `catalyst_composition_and_preparation`,
+`characterization_measurement`, `reaction_performance_measurement_chain`,
+`mechanism_argument_and_evidence`, `solid_state_nmr_peak_and_assignment`.
+
+### Supplying papers
+
+Original literature is **not** distributed here (copyright and confidentiality). Put your own
+files under `examples/expert_feedback_pilot/input/papers/<DOCUMENT_ID>/` and declare them in
+`examples/expert_feedback_pilot/reports/test_set_manifest.json`. The bundled manifest describes a
+private corpus; running against a fresh clone will honestly report `SOURCE_MISSING` for it, and
+`pilot_config.yaml` must then be pointed at your own manifest. Missing SI is a hard-marked
+condition: citations of the SI in the main text do not count as read, and the affected categories
+are recorded `NOT_EXTRACTED` — the run continues and nothing is invented.
+
+## Running
 
 ```bash
-# Step 1: Pre-process PDF with MinerU (external tool)
-# See docs/LOCAL_TESTING_GUIDE.md for MinerU setup
+cd examples/expert_feedback_pilot
 
-# Step 2: Run the pipeline
-python scripts/run_pipeline.py \
-  --config config/pipeline_014_real_e2e_gate.yaml \
-  --document-id YOUR_DOC_ID \
-  --mineru-output path/to/mineru/output
+# full chain for one document (paid stages require explicit approval)
+python -X utf8 tools/pilot_single_doc_workflow.py --document-id <DOC> --stage all --allow-llm
 
-# Step 3: Generate HTML report
-python scripts/generate_html_knowledge_report_v3.py
+# one stage only; all documents use the same entry and the same stage order
+python -X utf8 tools/pilot_single_doc_workflow.py --document-id <DOC> --stage P02 --allow-llm
+
+# offline re-derivation of the archive layers (0 paid calls)
+python -X utf8 tools/pilot_single_doc_workflow.py --document-id <DOC> --stage P08,P06
+
+# reuse validated historical stage output instead of re-paying for it (logged as CACHE_REUSE, per file with sha)
+python -X utf8 tools/pilot_single_doc_workflow.py --document-id <DOC> --stage P04,P05,P06 \
+  --reuse P04,P05 --reuse-seven <dir> --reuse-sq <dir>
+
+# build commands without calling the model / rebuild only the unified index
+python -X utf8 tools/pilot_single_doc_workflow.py --document-id <DOC> --stage P02 --dry-run
+python -X utf8 tools/pilot_single_doc_workflow.py --stage index
 ```
 
----
+Guardrails built into the entry:
 
-## Project Structure
+- Paid stages (`P02/P04/P05/P07`) refuse to run unless `--allow-llm` is given or they are listed in `--reuse`.
+- The entry authenticates once with the same request stack before any batch call (`auth_gate`), and
+  does not start a batch if that probe is red.
+- Generation ceiling defaults to 48000 tokens; 24000 truncates long answers.
+- Proxy bypass is injected **per child process**, never globally.
+- Each workspace writes `runs/workflow_ledger.json` with per-stage status, provenance
+  (`FRESH` / `CACHE_REUSE`), artefact hashes and per-stage cost.
+
+**Always go through the entry point.** The stage scripts carry historical default paths; invoking
+one directly with unset redirection variables writes into older workspaces.
+
+## Outputs
+
+Each run gets its own workspace `<workspace-root>_<DOCUMENT_ID>/`:
 
 ```
-Catalyst-Knowledge-Expert-Kit/
-├── src/                          # Core framework (DO NOT MODIFY)
-│   └── catalyst_knowledge/
-│       ├── core/                 # Schema definitions
-│       ├── pipeline/             # Pipeline orchestration
-│       │   └── adapters/         # Stage adapters
-│       └── schema/               # Data contracts
-├── config/                       # Configuration files
-│   ├── prompts/                  # LLM prompts (EDITABLE)
-│   │   └── science_extraction_v2.yaml
-│   ├── pipeline*.yaml            # Pipeline configs (DO NOT MODIFY)
-│   ├── audit_anchors.yaml        # Plausibility ranges (EDITABLE)
-│   └── quantity_definitions.yaml # Unit conversions (EDITABLE)
-├── scripts/                      # Execution scripts (DO NOT MODIFY)
-├── tests/                        # Test suite (DO NOT MODIFY)
-├── proposed_schemas/             # Candidate schemas (EDITABLE)
-├── docs/                         # Documentation
-│   ├── PROMPT_SCHEMA_CATALOG.md  # Complete prompt/schema inventory
-│   ├── LOCAL_TESTING_GUIDE.md    # How to run locally
-│   └── PIPELINE_OVERVIEW.md      # Pipeline architecture
-├── examples/                     # Example outputs
-│   └── F02/                      # F02 paper example
-│       └── F02_knowledge_report_v3.html
-├── requirements.txt              # Python dependencies
-├── FRAMEWORK_BASELINE_MANIFEST.json  # Baseline state
-└── README.md                     # This file
+input/                    package manifest, p01 input report, table-gap diagnosis
+document_ir/              page and element anchored IR
+route_plans/              routing hits and extraction tasks
+llm_extractions/<run>/    per-call ledgers and payloads
+final_knowledge/          strict exit: records / relations / evidence / unresolved (.jsonl)
+entities/                 normalized entities, suspected duplicates, four relation layers
+epistemic_seven/          seven-category cognition items, rejects, category status
+p031_fulltext/            K01–K12 archive, self-check, coverage CSV, input manifest
+p033_final/               merged final archive + self-check + FINAL_REPORT.md
+normalized/               v2 archive, canonical facts/relations, reports and CSVs
+open_knowledge/           tiered relations, candidate links, admission ledger
+sq/                       scientific question cards + review page
+final_review.html         per-paper expert review page
+FINAL_REPORT.md           this document's per-run counterpart
 ```
 
----
-
-## Pipeline Architecture
-
-The pipeline consists of **14 stages** organized as a directed acyclic graph (DAG):
-
-1. **pdf_parse** — MinerU PDF parsing (pre-processing)
-2. **document_ir** — Document intermediate representation
-3. **figure_parser** — Figure detection and extraction
-4. **vlm_figure_science** — VLM-based figure analysis (Qwen3-VL-32B)
-5. **table_parser** — Table detection and extraction
-6. **table_science** — Table science record generation
-7. **figure_text_association** — Link figures/tables to text mentions
-8. **six_dimension_extraction** — (Deprecated V1)
-9. **science_extraction_v2** — LLM-based 6-dimension text extraction (DeepSeek-V3)
-10. **num_unit_normalization** — Quantity and unit normalization
-11. **evidence_verification** — Cross-validate extracted data against source
-12. **quality_gate** — Compute QA status and coverage
-13. **canonical_store** — Store all records in canonical format
-14. **report_generation** — Generate HTML report
-
-**Production Config**: `config/pipeline_014_real_e2e_gate.yaml`
-
-See `docs/PIPELINE_OVERVIEW.md` for detailed architecture.
+Reading the numbers correctly: strict-export row counts describe only one lineage face
+(first pass + repair rounds); rows supplied back by `row_uid` appear only at the row level.
+Always state which face a count was taken from.
 
 ---
 
-## Six Extraction Dimensions
+## Repository layout
 
-The pipeline extracts scientific knowledge across 6 dimensions:
+```
+src/catalyst_knowledge/        core framework (schema, pipeline, adapters, store) — do not modify
+scripts/                       execution scripts for the v0.1.0 14-stage DAG
+tests/                         framework test suite
+config/                        pipeline DAG configs, prompts, quantity and anchor definitions
+proposed_schemas/              candidate schemas (editable by domain experts)
+docs/                          framework documentation
+docs/expert_feedback/          expert knowledge assets: registry terms, routing design, audits
+examples/F02/                  v0.1.0 example output (six-dimension extraction)
+examples/expert_feedback_pilot/  ← the current pipeline lives here
+    tools/pilot_single_doc_workflow.py   unified entry (ten stages)
+    tools/*.py                           stage modules
+    tests/                               pilot-layer offline test suite
+    SINGLE_DOCUMENT_WORKFLOW.md          workflow contract + verified batch readings
+    pilot_config.yaml                    asset pins and runtime parameters
+    reports/test_set_manifest.json       document package definition
+examples/expert_feedback_pilot/output*/  run artefacts — gitignored, not distributed
+```
 
-1. **Catalyst Design** — Catalyst system, type, active component, support, synthesis method, reaction type, design rationale
-2. **Characterization** — Techniques used (XRD, BET, TEM, XPS, etc.), morphology, structure, electronic/optical/surface properties
-3. **Performance** — Key metrics (conversion, selectivity, yield), key claims, benchmark comparisons, reaction conditions
-4. **Mechanism** — Proposed pathway, rate-determining step, intermediates, active sites, role of light, computational/experimental support
-5. **Structure-Activity** — Descriptors, relationship summary, evidence strength, data points, morphology-activity link
-6. **Reliability** — Time on stream, cycle count, mass transfer verification, reproducibility, deactivation mechanism, stability summary
+Framework boundaries in `AGENTS.md` still apply: `src/`, `scripts/`, `tests/` and
+`config/pipeline*.yaml` are framework, `config/prompts/**`, `proposed_schemas/**` and the
+dictionary files are expert-editable.
 
-Each dimension is extracted with:
-- **Data origin** classification (ORIGINAL_EXPERIMENT, LITERATURE_REFERENCE, SYSTEM_INFERRED, etc.)
-- **Status** tracking (REPORTED, NOT_REPORTED, NOT_EXTRACTED, UNRESOLVED)
-- **Source quotes** for traceability
-- **Evidence verification** against source text
+## Relationship to v0.1.0
 
-See `docs/PROMPT_SCHEMA_CATALOG.md` for complete schema details.
-
----
-
-## Evidence Verification
-
-All extracted data undergoes rigorous verification:
-
-**Text Extraction Checks:**
-- SOURCE_QUOTE_MATCH — Quoted text found in source
-- NUMERIC_SOURCE_MATCH — Numeric values verified in source
-- ORIGIN_CONTAMINATION — Literature keywords in ORIGINAL_EXPERIMENT
-- CROSS_DIMENSION_CONTRADICTION — Conflicting values across chunks
-
-**VLM Figure Checks:**
-- SOURCE_ANCHOR_EXISTENCE — Figure anchor present
-- IMAGE_INTEGRITY — SHA256 verification of source images
-- BODY_TEXT_CROSSREF — Phrases found in paper text
-- NUMERICAL_ANCHOR — Numeric values verified
-
-**Table Checks:**
-- TABLE_NUMERICAL_FIDELITY — Numeric values match source
-- TABLE_UNIT_FIDELITY — Units consistent with source
-
-**QA Status:**
-- PASS — All checks pass, 100% EV coverage
-- CONDITIONAL_PASS — All pass but EV disabled
-- PARTIAL — Some failures or <100% coverage
-- FAILED — Critical failures
+The v0.1.0 layer (a 14-stage DAG over `config/pipeline_014_real_e2e_gate.yaml`, six extraction
+dimensions, VLM figure analysis, F02 example) remains in the repository and is documented in
+`docs/PIPELINE_OVERVIEW.md`. **The single-document pipeline above does not run that DAG.** The two
+generations are separate: the current workflow is the `examples/expert_feedback_pilot` layer.
 
 ---
 
-## Example Output: F02 Paper
+## Known limitations
 
-The `examples/F02/` directory contains a complete example from a real catalysis paper:
+These are measured, not hypothetical. Full detail per batch is in
+`examples/expert_feedback_pilot/SINGLE_DOCUMENT_WORKFLOW.md` (§5.1, §6, §7).
 
-**Paper**: "Photothermal oxidative dehydrogenation of propane to propylene over Cu/BN catalysts"  
-**DOI**: 10.3389/fchem.2024.1439185
-
-**Extracted Data:**
-- 9 figures analyzed with VLM → 141 scientific observations
-- 2 tables detected (OCR not executed in baseline)
-- 6-dimension text extraction complete
-- 44 knowledge objects (facts, claims, evidence, limitations, hypotheses)
-- 22 knowledge relationships
-- QA status: CONDITIONAL PASS (table OCR gap)
-
-**Interactive Report**: `examples/F02/F02_knowledge_report_v3.html`
-- Left sidebar navigation
-- 9 embedded figure images (base64, offline-viewable)
-- 141 expandable VLM records
-- 6-dimension tables with status/origin badges
-- Evidence provenance tracking
-
----
-
-## Contributing
-
-### For Domain Experts
-
-1. **Prompt Refinement**: Edit `config/prompts/science_extraction_v2.yaml`
-2. **Plausibility Ranges**: Edit `config/audit_anchors.yaml`
-3. **Quantity Definitions**: Edit `config/quantity_definitions.yaml`
-4. **Schema Proposals**: Edit files in `proposed_schemas/`
-
-**Workflow:**
-1. Fork the repository
-2. Create a feature branch (`git checkout -b feature/improve-extraction-prompt`)
-3. Make your changes
-4. Test locally (see `docs/LOCAL_TESTING_GUIDE.md`)
-5. Submit a pull request
-
-### For Framework Engineers
-
-Framework code (`src/`, `scripts/`, `tests/`, `config/pipeline*.yaml`) is managed by the engineering team. Domain experts should submit GitHub Issues for framework bugs rather than attempting direct modifications.
-
-See `CONTRIBUTING.md` for detailed guidelines.
+1. **Strict relation count is not knowledge volume.** The strict layer requires a complete
+   sample–experiment–result triple with identifiable endpoints, so genuinely new strict relations
+   are rare. The gap ledger is more informative than the pass rate.
+2. **Table structure is incomplete.** PyMuPDF's default `lines` strategy detects zero tables on
+   ruled-free layouts (e.g. Elsevier two-column tables); the `text` strategy misclassifies whole
+   pages. Table text still reaches extraction as paragraph elements, but row/column structure and
+   table-level evidence anchors are missing.
+3. **Raster figures are not OCR'd.** In-figure text and axis values are not read; a figure can
+   only be cited as a FIGURE element.
+4. **Full-text understanding and the strict layer are not co-sourced.** Question cards are
+   generated over whole-document semantics and are not aligned item-by-item with strict-export
+   records; the two cannot corroborate each other.
+5. **Verbatim citation coverage is low and unevenly distributed** across the three validated
+   papers (11.0% / 29.4% / 9.0% of strict anchors carry a ≥25-character quote). The first cause is
+   the binding channel, not the model skipping the source text: many first-pass payload anchors
+   have no `quote` key at all.
+6. **`--reuse-exit` appends by folding on `row_uid`.** `row_uid` is positional within a run, so it
+   is neither stable nor unique across runs; export row counts must not be read as "all historical
+   knowledge was preserved".
+7. **Credits are not obtainable** from the gateway response, so the ledger records
+   `NOT_AVAILABLE` rather than an estimate.
+8. **No model-side upgrade was performed.** Extraction is fixed at DeepSeek-Flash, temperature
+   0.1. Scientific accuracy has **not** been independently human-reviewed; all artefacts carry
+   their extraction source and verdict state.
+9. **P09 leaves three documented reds** (relation-conservation key granularity, one cross-layer
+   citation-element difference, and a status domain table that is out of sync with its producer).
+   None was silenced by widening a judge or editing an expectation.
+10. **Two repository-wide invariant tests fail at this release** in
+    `examples/expert_feedback_pilot/tests/test_p5_s026_u9a_anchor_normalization.py`: the
+    "only one anchor-position writer" contract and the inline anchor-index debt list. Both are
+    unfixed here because this release is a version publication, not a code-quality campaign.
+11. **Review page geometry still defects** (long space-free card titles overflow) and the review
+    pages themselves are not distributed, so this cannot be demonstrated from a fresh clone.
+12. **The P03.2 scientific-quality evaluation layer is not connected** to the unified entry; its
+    denominators were written for one paper. It is registered as `NOT_RUN` per face rather than
+    reported as checked.
+13. **No literature inputs are distributed** (copyright plus private-data policy): `input/` (10 PDFs,
+    2 DOCX) and every `output*` workspace are excluded. A fresh clone therefore cannot reproduce a
+    real extraction end-to-end, and 19 pipeline tests plus 1 skip error out purely for want of those
+    artefacts (§Testing). You must supply papers under `examples/expert_feedback_pilot/input/papers/<DOC>/`
+    yourself; `reports/test_set_manifest.json` shows the expected layout.
+14. **`--dry-run` over-reports input readiness.** On a clone with no inputs,
+    `--document-id <DOC> --stage P01 --dry-run` prints `PASS {"files": 2, "documents_parsed": 0,
+    "source_missing": []}`, while the same command **without** `--dry-run` records `false`.
+    Cause: `source_status` in `examples/expert_feedback_pilot/tools/pilot_single_doc_workflow.py:300-345`
+    counts files *declared by the manifest* rather than probing the disk, so a missing input renders as
+    "nothing missing". Treat the non-dry-run ledger as authoritative; this release changes no code.
+15. **The frozen fact universe is host-bound.** `s027_real_objects/t02_manifest.json` records its inputs
+    as absolute paths from the originating workspace, and those bytes are published unmodified because
+    rewriting them would falsify the provenance record. `tools/pilot_open_relation_admission.py:58,145-168`
+    resolves that manifest's own `inputs.entities` and, when the resolved root differs from the current
+    document's workspace, verdicts `facts_foreign_batch` and contributes zero facts. This is the
+    cross-batch contamination gate working as designed, **not** a defect — but it means an out-of-the-box
+    clone gets an empty independent-fact layer. (Read from the code path; not executed here, because
+    reaching it requires the `output_s027` artefacts that limitation 13 excludes.)
 
 ---
 
 ## Testing
 
-### Run Test Suite
-
 ```bash
-# Run all tests
+# framework suite
 pytest tests/
 
-# Run with coverage
-pytest tests/ --cov=src/catalyst_knowledge
-
-# Run specific test category
-pytest tests/unit/
-pytest tests/integration/
-pytest tests/pipeline/
+# pipeline (offline, no LLM calls)
+pytest examples/expert_feedback_pilot/tests -q
 ```
 
-### Validate Framework Integrity
+Measured on this release tree, in **two faces** because the run artefacts are deliberately not distributed:
 
-```bash
-# Check that all key files are present
-python -c "import json; m=json.load(open('FRAMEWORK_BASELINE_MANIFEST.json')); print(f'Components: {len(m[\"framework_components\"])}')"
+| face | framework `tests/` | pipeline `examples/expert_feedback_pilot/tests` |
+|---|---|---|
+| working tree (batch artefacts present) | 138 collected, not re-run here | **381 passed / 2 failed**, 162 subtests |
+| clean clone (what `git clone` gives you) | **134 passed / 4 failed** | **361 passed / 7 failed / 14 errors / 1 skipped**, 162 subtests |
 
-# Verify prompt loading
-python -c "from src.catalyst_knowledge.pipeline.prompt_loader import load_prompt_config; cfg=load_prompt_config(); print(f'Prompt version: {cfg.prompt_version}')"
-```
+Durations are deliberately not quoted: re-runs of the identical tree ranged from ~26 s to ~69 s depending on machine
+load, so wall-clock is not a pass criterion here. Counts are.
 
-See `docs/LOCAL_TESTING_GUIDE.md` for comprehensive testing procedures.
+Both red faces are accounted for, not averaged away:
+
+- The 20-item clone-side delta is **not missing code**. Running the same three test files on both faces gives
+  `2 failed / 144 passed` in place versus `7 failed / 14 errors / 125 passed` in the clone — the delta matches exactly,
+  and every one of those items raises `FileNotFoundError` on an excluded `output/`, `output_s025/` or
+  `output_s026_u10b/` artefact (see limitation 13). One test skips itself when its frozen input is absent.
+- The 2 shared pipeline reds are the invariant contracts in limitation 10 — reported, not suppressed;
+  no test was deleted, no assertion weakened, no expected value edited.
+- The 4 framework reds **predate this release**: extracting `2a26dfa` (v0.1.0) and running the same command yields
+  `134 passed / 4 failed` with identical node IDs, so they are a v0.1.0 baseline, not a regression from this publication.
 
 ---
 
-## Known Limitations
+## Contributing and review workflow
 
-### 1. Table OCR Not Executed
+Domain experts drive the science; engineering keeps the evidence chain honest. Concretely:
+tell us *what* should be extracted, not how to code it — the expression belongs in
+`config/prompts/**`, `proposed_schemas/**` and the dictionary files, each of which is validated by
+a schema or syntax check before a paid batch runs.
 
-**Status**: Tables are detected but not parsed into structured rows/columns.
+1. Fork, branch (`feature/…`, `fix/…`, `docs/…`), change, test, open a pull request.
+2. Framework bugs found in `src/`, `scripts/`, `tests/` or `config/pipeline*.yaml` must be filed as
+   an Issue with label `framework-bug`, not fixed in a feature PR.
+3. Any claim added to a report must be recomputable from stored artefacts; numbers copied from a
+   ledger summary without a disk-side cross-check are treated as unverified.
 
-**Affected**: F02_table_01, F02_table_02
-
-**Workaround**: Use historical 004-B table recognition results if needed (not integrated into 014 pipeline).
-
-**Future Work**: Enable MinerU `table_enable=True` parameter and re-run pipeline.
-
-### 2. Arbitrary PDF Input Requires Manual Pre-processing
-
-**Status**: Pipeline requires MinerU output as input. Arbitrary PDF → MinerU → Pipeline is not fully automated.
-
-**Workaround**: Manually run MinerU on PDF before pipeline execution.
-
-**Future Work**: Integrate MinerU as Stage 1 of pipeline with automatic PDF detection.
-
-### 3. SiliconFlow API Dependency
-
-**Status**: Pipeline requires SiliconFlow API key for LLM (DeepSeek-V3) and VLM (Qwen3-VL-32B).
-
-**Workaround**: None — API access is required.
-
-**Note**: API costs apply. F02 example uses ~$2 in API calls.
-
----
+See `CONTRIBUTING.md` and `AGENTS.md`.
 
 ## Documentation
 
-- **[PROMPT_SCHEMA_CATALOG.md](docs/PROMPT_SCHEMA_CATALOG.md)** — Complete inventory of all prompts, schemas, and configs
-- **[LOCAL_TESTING_GUIDE.md](docs/LOCAL_TESTING_GUIDE.md)** — How to set up and test locally
-- **[PIPELINE_OVERVIEW.md](docs/PIPELINE_OVERVIEW.md)** — Detailed pipeline architecture
-- **[CONTRIBUTING.md](CONTRIBUTING.md)** — Contribution guidelines
-- **[AGENTS.md](AGENTS.md)** — AI agent collaboration protocol
-
----
-
-## Citation
-
-If you use this toolkit in your research, please cite:
-
-```bibtex
-@software{catalyst_knowledge_expert_kit_2026,
-  title = {Catalyst Knowledge Expert Kit: Automated Scientific Knowledge Extraction from Catalysis Literature},
-  author = {Zhao, Jinhui},
-  year = {2026},
-  version = {0.1.0},
-  url = {https://github.com/JinhZhao/Catalyst-Knowledge-Expert-Kit}
-}
-```
-
----
+- **[examples/expert_feedback_pilot/SINGLE_DOCUMENT_WORKFLOW.md](examples/expert_feedback_pilot/SINGLE_DOCUMENT_WORKFLOW.md)** — handoff contract: stage map, invariants, input/output faces, verified batch readings, open problems for the engineering team
+- **[docs/expert_feedback/P3_ROUTING_DESIGN.md](docs/expert_feedback/P3_ROUTING_DESIGN.md)** — routing design
+- **[docs/PIPELINE_OVERVIEW.md](docs/PIPELINE_OVERVIEW.md)**, **[docs/PROMPT_SCHEMA_CATALOG.md](docs/PROMPT_SCHEMA_CATALOG.md)**, **[docs/LOCAL_TESTING_GUIDE.md](docs/LOCAL_TESTING_GUIDE.md)** — v0.1.0 framework documentation
+- **[RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md)** — what was included, excluded and verified for this release
 
 ## License
 
-This project is licensed under the MIT License — see the LICENSE file for details.
+**No license has been declared for this repository.** The v0.1.0 README referred to an MIT
+`LICENSE` file, but no such file exists in any commit — that claim was incorrect and has been
+removed here. Until the PI adds a `LICENSE` file, all rights are reserved by default, and this
+project should be treated as internal research software rather than open-source. The repository is
+currently public; if that is not intended, change its visibility on GitHub.
 
----
+## Citation
+
+```bibtex
+@software{catalysis_literature_structuring_pipeline_2026,
+  title  = {Catalysis Literature Structuring Pipeline: single-document extraction of strict
+            knowledge, author cognition and evidence-traceable review archives},
+  author = {Zhao, Jinhui},
+  year   = {2026},
+  version= {1.0.0},
+  url    = {https://github.com/JinhZhao/CatalystKnowledge}
+}
+```
 
 ## Contact
 
-- **Project Lead**: Jinhui Zhao
-- **Repository**: https://github.com/JinhZhao/Catalyst-Knowledge-Expert-Kit
-- **Issues**: https://github.com/JinhZhao/Catalyst-Knowledge-Expert-Kit/issues
+- **Project Lead / PI**: Jinhui Zhao
+- **Repository**: https://github.com/JinhZhao/CatalystKnowledge
+- **Issues**: https://github.com/JinhZhao/CatalystKnowledge/issues
 
----
-
-## Acknowledgments
-
-- **MinerU** — PDF parsing and document structure extraction
-- **SiliconFlow** — LLM and VLM API services (DeepSeek-V3, Qwen3-VL-32B)
-- **F02 Paper Authors** — "Photothermal oxidative dehydrogenation of propane to propylene over Cu/BN catalysts" (Frontiers in Chemistry, 2024)
-
----
-
-**Last Updated**: 2026-11-07  
-**Status**: ✅ Engineering Baseline Complete — Ready for Expert Trial
+**Last Updated**: 2026-12-11

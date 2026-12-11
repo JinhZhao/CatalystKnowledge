@@ -1,0 +1,236 @@
+# Expert Feedback Driven Extraction Contract
+# Status: CANDIDATE / DESIGN ONLY
+# Version: 0.1.0
+# Scope: Stage 1 single-document structured extraction
+# This contract does not replace production Schema V1 or SSPK extensions.
+
+contract:
+  id: expert-feedback-extraction-contract
+  version: "0.1.0-candidate"
+  lifecycle: candidate
+  stage_scope: structured_extraction
+  excluded_from_scope:
+    - visualization_and_user_interface
+    - cross_document_synthesis
+    - automated_scientific_verdict
+
+design_rules:
+  - preserve_original_surface_form
+  - preserve_source_anchor_for_each_claim_and_value
+  - resolve_controlled_terms_when_unambiguous
+  - preserve_unmapped_terms_as_provisional_entities
+  - do_not_upgrade_observation_to_author_claim
+  - do_not_upgrade_author_claim_to_verified_fact
+  - keep_model_confidence_separate_from_evidence_strength
+  - keep_reported_values_separate_from_reference_ranges
+  - retain_unresolved_links_with_reason
+
+vocabulary_mapping_status:
+  - EXACT_MATCH
+  - SYNONYM_MATCH
+  - AMBIGUOUS
+  - UNMAPPED_CANDIDATE
+  - NOT_APPLICABLE
+
+vocabulary_mapping_compatibility:
+  canonical_unmapped_status: UNMAPPED_CANDIDATE
+  legacy_input_aliases:
+    UNMAPPED_NEW: UNMAPPED_CANDIDATE
+  rule: "Writers emit UNMAPPED_CANDIDATE; readers may accept legacy UNMAPPED_NEW during migration."
+
+information_status:
+  - REPORTED
+  - NOT_REPORTED
+  - NOT_EXTRACTED
+  - UNRESOLVED
+  - NOT_APPLICABLE
+
+origin:
+  - AUTHOR_STATED
+  - DIRECT_OBSERVATION
+  - DERIVED_WITH_EVIDENCE
+  - SYSTEM_INFERRED
+  - EXTERNAL_REFERENCE
+  - UNKNOWN_ORIGIN
+
+common_record_fields:
+  record_id: {type: string, required: true}
+  document_id: {type: string, required: true}
+  record_type: {type: string, required: true}
+  surface_form: {type: string, required: false}
+  canonical_id: {type: string, required: false}
+  canonical_name: {type: string, required: false}
+  provisional_label: {type: string, required: false}
+  vocabulary_ref:
+    type: object
+    required: false
+    fields:
+      registry_id: {type: string}
+      registry_version: {type: string}
+      term_id: {type: string}
+  mapping_status: {type: enum, values_ref: vocabulary_mapping_status, required: true}
+  candidate_matches: {type: array, item_type: object, required: false}
+  information_status: {type: enum, values_ref: information_status, required: true}
+  origin: {type: enum, values_ref: origin, required: true}
+  source_anchors:
+    type: array
+    required: true
+    item_type: SourceAnchorRef
+  confidence:
+    type: number
+    range: [0.0, 1.0]
+    meaning: extraction_confidence_only
+  extraction_metadata:
+    type: object
+    fields:
+      prompt_id: {type: string}
+      prompt_version: {type: string}
+      schema_version: {type: string}
+      extractor_version: {type: string}
+
+SourceAnchorRef:
+  required_fields: [document_id, element_id, element_type]
+  optional_fields: [page, table_id, row_id, cell_id, figure_id, panel_id, quote, bbox]
+  rule: anchor_to_smallest_available_source_element
+
+Entity:
+  extends: common_record_fields
+  required_fields: [record_id, document_id, record_type, mapping_status, information_status, origin, source_anchors]
+  rules:
+    - canonical_id_requires_unambiguous_vocabulary_match
+    - unmapped_candidate_requires_surface_form_and_provisional_label
+    - unmapped_candidate_continues_normal_structured_extraction
+    - provisional_label_is_not_a_controlled_term
+    - ambiguous_mapping_preserves_all_candidate_matches
+
+Relation:
+  required_fields: [relation_id, document_id, subject_ref, predicate, object_ref, origin, information_status, source_anchors]
+  fields:
+    relation_id: {type: string}
+    document_id: {type: string}
+    subject_ref: {type: RecordRef}
+    predicate: {type: string}
+    object_ref: {type: RecordRef}
+    qualifiers: {type: object, description: relation context such as role, conditions, time, or confidence}
+    origin: {type: enum, values_ref: origin}
+    information_status: {type: enum, values_ref: information_status}
+    source_anchors: {type: array, item_type: SourceAnchorRef}
+  unresolved_link:
+    allowed: true
+    required_fields: [surface_form, reason, source_anchors]
+
+QuantityRecord:
+  required_fields: [quantity_id, document_id, quantity_type, raw_value, raw_unit, source_anchors]
+  fields:
+    quantity_id: {type: string}
+    document_id: {type: string}
+    quantity_type: {type: string}
+    quantity_vocabulary_ref: {type: object, required: false}
+    raw_value: {type: string}
+    raw_unit: {type: string, required: false}
+    normalized_value: {type: number, required: false}
+    normalized_unit: {type: string, required: false}
+    basis: {type: string, required: false}
+    uncertainty: {type: object, required: false}
+    conditions_ref: {type: RecordRef, required: false}
+    sample_ref: {type: RecordRef, required: false}
+    measurement_ref: {type: RecordRef, required: false}
+    source_anchors: {type: array, item_type: SourceAnchorRef}
+    information_status: {type: enum, values_ref: information_status}
+    origin: {type: enum, values_ref: origin}
+  rules:
+    - raw_value_and_raw_unit_are_never_overwritten_by_normalization
+    - reference_ranges_are_not_extracted_measurement_values
+    - normalization_requires_explicit_basis_when_basis_changes_interpretation
+
+MeasurementChain:
+  description: Entity and relation chain for a reported or observed measurement.
+  recommended_links:
+    - CatalystSample --PREPARED_BY--> PreparationProcess
+    - CatalystSample --CHARACTERIZED_BY--> CharacterizationProcess
+    - CharacterizationProcess --USES_TECHNIQUE--> CharacterizationTechnique
+    - CharacterizationProcess --MEASURES--> PropertyOrMetric
+    - Measurement --HAS_VALUE--> QuantityRecord
+    - Measurement --ABOUT_SAMPLE--> CatalystSample
+    - Measurement --SUPPORTED_BY--> Evidence
+    - Evidence --SUPPORTS_OR_CHALLENGES_OR_QUALIFIES--> Claim
+  optional_context:
+    - pretreatment_conditions
+    - measurement_conditions
+    - instrument_or_method_details
+    - uncertainty_or_replicates
+    - table_header_path
+    - row_and_cell_refs
+    - figure_panel_ref
+
+PerformanceChain:
+  recommended_hierarchy:
+    - ReactionDefinition
+    - TestOrExperiment
+    - CatalystSample
+    - ReactionConditions
+    - MeasurementTimepoint
+    - PerformanceMetric
+    - QuantityRecord
+    - Evidence
+  time_series_rule: each_timepoint_is_a_distinct_measurement_linked_to_shared_test
+  condition_rule: conditions_are_bound_to_test_or_timepoint_as_reported
+
+MechanisticArgument:
+  entities:
+    - ActiveSite
+    - Intermediate
+    - ReactionPathway
+    - ReactionStep
+    - CalculationResult
+    - KineticResult
+    - ThermodynamicResult
+    - Observation
+    - Evidence
+    - Assertion
+    - Hypothesis
+    - Limitation
+    - NegativeResult
+    - OpenQuestion
+    - InDocumentConflict
+  relations:
+    - OBSERVED_IN
+    - MEASURED_BY
+    - PART_OF_PATHWAY
+    - PROPOSED_BY
+    - SUPPORTED_BY
+    - CHALLENGED_BY
+    - QUALIFIED_BY
+    - CONFLICTS_WITH
+    - LIMITED_BY
+    - VALIDATED_BY
+  rules:
+    - author_proposed_mechanism_remains_author_assertion_or_hypothesis
+    - one_observation_alone_does_not_establish_causality
+    - conflict_records_link_conflicting_source_grounded_records
+    - system_inference_is_explicit_and_never_attributed_to_authors
+
+table_context:
+  preserve:
+    - table_caption
+    - hierarchical_column_headers
+    - row_label_and_row_hierarchy
+    - cell_value_and_cell_id
+    - footnotes_and_footnote_refs
+    - merged_cell_span
+    - sample_and_condition_scope
+  rule: interpret_cell_only_with_its_header_path_row_context_and_applicable_footnotes
+
+stage_boundary:
+  stage_1_outputs:
+    - structured_records
+    - typed_relations
+    - provenance_and_versions
+    - unresolved_or_missing_statuses
+    - validation_report
+  stage_2_outputs_deferred:
+    - user_interface
+    - dashboards
+    - graph_visualization
+    - cross_document_exploration
+

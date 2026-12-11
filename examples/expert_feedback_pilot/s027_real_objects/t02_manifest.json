@@ -1,0 +1,64 @@
+{
+ "unit": "P5-S02.7 T02 科学对象驱动的完整知识抽取（源头侧）",
+ "version": "p5_s027_t02-v1",
+ "created_at": "2026-12-08T09:04:09.706972+00:00",
+ "llm_calls_made": 0,
+ "inputs": {
+  "entities": "D:\\Catalyst-Knowledge-Expert-Kit-P5-S02\\examples\\expert_feedback_pilot\\output_s027\\entities",
+  "ir_dir": "D:\\Catalyst-Knowledge-Expert-Kit-P5-S02\\examples\\expert_feedback_pilot\\output\\document_ir",
+  "verdicts": "D:\\Catalyst-Knowledge-Expert-Kit-P5-S02\\examples\\expert_feedback_pilot\\output_s027\\fact_revalidation_real\\fact_verdicts.jsonl",
+  "baseline_sha256": {
+   "science_facts.jsonl": "a76b641c9e4d93764e8c74a40e8640de3421357b41b50f6af6326ce65b9e495b",
+   "unified_entities.jsonl": "2e82409f6c55e70e869a64f6428fc0c069ca07f4263345664e1464456593e42c",
+   "fusion_manifest.json": "870444282d4798f589187f5c2e92a7e665f6e138af6d36b9dd015fae3ffb9c85"
+  },
+  "read_only": true
+ },
+ "counterpart_context_only": {
+  "FU003": "FU003-SI1",
+  "FU001-SI1": "FU001"
+ },
+ "counterpart_errors": {},
+ "outputs": {
+  "controls_t02.json": "D:\\Catalyst-Knowledge-Expert-Kit-P5-S02\\examples\\expert_feedback_pilot\\s027_real_objects\\controls_t02.json",
+  "correctness_checks.jsonl": "D:\\Catalyst-Knowledge-Expert-Kit-P5-S02\\examples\\expert_feedback_pilot\\s027_real_objects\\correctness_checks.jsonl",
+  "fact_linkage_classification.jsonl": "D:\\Catalyst-Knowledge-Expert-Kit-P5-S02\\examples\\expert_feedback_pilot\\s027_real_objects\\fact_linkage_classification.jsonl",
+  "linkage_rates.json": "D:\\Catalyst-Knowledge-Expert-Kit-P5-S02\\examples\\expert_feedback_pilot\\s027_real_objects\\linkage_rates.json",
+  "request_wiring_probe.json": "D:\\Catalyst-Knowledge-Expert-Kit-P5-S02\\examples\\expert_feedback_pilot\\s027_real_objects\\request_wiring_probe.json",
+  "sample_context_preview.jsonl": "D:\\Catalyst-Knowledge-Expert-Kit-P5-S02\\examples\\expert_feedback_pilot\\s027_real_objects\\sample_context_preview.jsonl",
+  "science_object_register.jsonl": "D:\\Catalyst-Knowledge-Expert-Kit-P5-S02\\examples\\expert_feedback_pilot\\s027_real_objects\\science_object_register.jsonl",
+  "T02_SUMMARY.md": "D:\\Catalyst-Knowledge-Expert-Kit-P5-S02\\examples\\expert_feedback_pilot\\s027_real_objects\\T02_SUMMARY.md"
+ },
+ "counts": {
+  "register_objects": 123,
+  "facts": 96,
+  "bound": 17,
+  "channel_previews": 12
+ },
+ "controls": {
+  "pass": 37,
+  "fail": 1,
+  "unverified": 0
+ },
+ "request_wiring_probe": {
+  "status": "RUN",
+  "reason": null,
+  "documents_probed": [
+   "DOC009",
+   "FU003",
+   "FU001-SI1"
+  ],
+  "chars_sum": 55940,
+  "chars_min": 12227,
+  "chars_max": 25888,
+  "negative_control_ok": true,
+  "contract_branch_ok": true,
+  "recovery_stage_ok": true,
+  "all_chunks_carry_context": true
+ },
+ "rates": {
+  "total_facts": 96,
+  "applicable_facts": 95,
+  "cat5_not_applicable": 1
+ }
+}

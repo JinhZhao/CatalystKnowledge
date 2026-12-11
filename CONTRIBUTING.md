@@ -160,7 +160,7 @@ The following are **framework code** and must not be modified:
    ```
 
 8. **Submit a pull request**
-   - Go to https://github.com/JinhZhao/Catalyst-Knowledge-Expert-Kit/pulls
+   - Go to https://github.com/JinhZhao/CatalystKnowledge/pulls
    - Click "New pull request"
    - Select your branch
    - Fill in the PR template

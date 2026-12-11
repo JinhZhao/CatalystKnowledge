@@ -1,0 +1,177 @@
+{
+  "manifest_version": "1.0",
+  "test_set_id": "expert_feedback_pilot_2026-12",
+  "schema_baseline": "proposed_schemas/catalysis_expert_feedback_schema_v0_4.yaml",
+  "source_archive": {
+    "path": "input/archives/文献 FU.zip",
+    "original_name": "文献 FU.zip",
+    "role": "original_archive",
+    "archive_member": null,
+    "bytes": 24072710,
+    "sha256": "1467d7b30553263eb7e082fc1fbaae76bda1bb4ed3d25efc6dec657f47f08bcd"
+  },
+  "papers": [
+    {
+      "document_id": "FU001",
+      "main_file": "input/papers/FU001/1-s2.0-S0021951724005037.pdf",
+      "supplementary_files": [
+        "input/papers/FU001/1-s2.0-S0021951724005037-SI.docx"
+      ],
+      "files": [
+        {
+          "path": "input/papers/FU001/1-s2.0-S0021951724005037-SI.docx",
+          "original_name": "1-s2.0-S0021951724005037-SI.docx",
+          "role": "supplementary_material",
+          "archive_member": "文献 FU/1-s2.0-S0021951724005037-SI.docx",
+          "bytes": 1210898,
+          "sha256": "a97a48ca77650d60e9b3debe666216d4b1ffca579e878f0811af33f745809ff3"
+        },
+        {
+          "path": "input/papers/FU001/1-s2.0-S0021951724005037.pdf",
+          "original_name": "1-s2.0-S0021951724005037.pdf",
+          "role": "main",
+          "archive_member": "文献 FU/1-s2.0-S0021951724005037.pdf",
+          "bytes": 3936696,
+          "sha256": "7094d14e5fa4e526084cd2204da5fb767bf3efb959b38fb0da82cb96d6a964a1"
+        }
+      ]
+    },
+    {
+      "document_id": "FU002",
+      "main_file": "input/papers/FU002/an4c07162.pdf",
+      "supplementary_files": [
+        "input/papers/FU002/an4c07162_SI.pdf"
+      ],
+      "files": [
+        {
+          "path": "input/papers/FU002/an4c07162.pdf",
+          "original_name": "an4c07162.pdf",
+          "role": "main",
+          "archive_member": "文献 FU/an4c07162.pdf",
+          "bytes": 4297176,
+          "sha256": "0909ab2aa5683383da8632c332341abfe14db81cc41b900a88a1c420b3afc836"
+        },
+        {
+          "path": "input/papers/FU002/an4c07162_SI.pdf",
+          "original_name": "an4c07162_SI.pdf",
+          "role": "supplementary_material",
+          "archive_member": "文献 FU/an4c07162_SI.pdf",
+          "bytes": 648941,
+          "sha256": "2ef736fd94016099a75a8d268406976d7d06d8bba39448a3d2ed5f99a19a2ce3"
+        }
+      ]
+    },
+    {
+      "document_id": "FU003",
+      "main_file": "input/papers/FU003/cs-2026-04148k.pdf",
+      "supplementary_files": [
+        "input/papers/FU003/cs-2026-04148k SI.docx"
+      ],
+      "files": [
+        {
+          "path": "input/papers/FU003/cs-2026-04148k SI.docx",
+          "original_name": "cs-2026-04148k SI.docx",
+          "role": "supplementary_material",
+          "archive_member": "文献 FU/cs-2026-04148k SI.docx",
+          "bytes": 1770310,
+          "sha256": "d06321bd053ee04772a642bc6ff77e18a38325c5538958ea0b0bff5c1bbb83b0"
+        },
+        {
+          "path": "input/papers/FU003/cs-2026-04148k.pdf",
+          "original_name": "cs-2026-04148k.pdf",
+          "role": "main",
+          "archive_member": "文献 FU/cs-2026-04148k.pdf",
+          "bytes": 3933921,
+          "sha256": "5c8fae0bea7e7810f7c71df03bbd2bc99085ca72094480c62b261d0e799e36e1"
+        }
+      ]
+    },
+    {
+      "document_id": "FU004",
+      "main_file": "input/papers/FU004/d5ta08438e.pdf",
+      "supplementary_files": [
+        "input/papers/FU004/d5ta08438e1 SI.pdf"
+      ],
+      "files": [
+        {
+          "path": "input/papers/FU004/d5ta08438e.pdf",
+          "original_name": "d5ta08438e.pdf",
+          "role": "main",
+          "archive_member": "文献 FU/d5ta08438e.pdf",
+          "bytes": 3439818,
+          "sha256": "718ce89e6d853528fc173db6cd61e4c2fc9e3db444eb384aa7bcf1cb8dfc4f25"
+        },
+        {
+          "path": "input/papers/FU004/d5ta08438e1 SI.pdf",
+          "original_name": "d5ta08438e1 SI.pdf",
+          "role": "supplementary_material",
+          "archive_member": "文献 FU/d5ta08438e1 SI.pdf",
+          "bytes": 145851,
+          "sha256": "7f57b4aabe11eddd88c653cc5be3096015131188ab345762a6204f28f301eb28"
+        }
+      ]
+    },
+    {
+      "document_id": "FU005",
+      "main_file": "input/papers/FU005/sc5c10367.pdf",
+      "supplementary_files": [
+        "input/papers/FU005/sc5c10367 SI.pdf"
+      ],
+      "files": [
+        {
+          "path": "input/papers/FU005/sc5c10367 SI.pdf",
+          "original_name": "sc5c10367 SI.pdf",
+          "role": "supplementary_material",
+          "archive_member": "文献 FU/sc5c10367 SI.pdf",
+          "bytes": 1102709,
+          "sha256": "ee20a9d74c7b23d2765fa61cc13ce5a425d0438db699f00e0b08fcaaab133c6a"
+        },
+        {
+          "path": "input/papers/FU005/sc5c10367.pdf",
+          "original_name": "sc5c10367.pdf",
+          "role": "main",
+          "archive_member": "文献 FU/sc5c10367.pdf",
+          "bytes": 5597058,
+          "sha256": "c2c734bd1922d87a50f0496278a3186fef5160b7f719f3a8daa327f9b69d187f"
+        }
+      ]
+    },
+    {
+      "document_id": "DOC008",
+      "title_from_filename": "8、Advances in the green and ontrollable synthesis of MWW zeolite",
+      "files": [
+        {
+          "path": "input/papers/DOC008/8、Advances in the green and ontrollable synthesis of MWW zeolite.pdf",
+          "original_name": "8、Advances in the green and ontrollable synthesis of MWW zeolite.pdf",
+          "role": "main_pdf",
+          "archive_member": null,
+          "bytes": 274899,
+          "sha256": "d2a17b347de666ce433bff42442f07ecdde870096f0b61e98c43fd7a0c9d65ba"
+        }
+      ]
+    },
+    {
+      "document_id": "DOC009",
+      "title_from_filename": "9、（共一第三）Direct synthesis of novel layered MCM-56 zeolite using a boron-assisted cyclohexylamine system",
+      "files": [
+        {
+          "path": "input/papers/DOC009/9、（共一第三）Direct synthesis of novel layered MCM-56 zeolite using a boron-assisted cyclohexylamine system.pdf",
+          "original_name": "9、（共一第三）Direct synthesis of novel layered MCM-56 zeolite using a boron-assisted cyclohexylamine system.pdf",
+          "role": "main_pdf",
+          "archive_member": null,
+          "bytes": 1813349,
+          "sha256": "3621a0853137042b79cdde20df5a554e0c34740cfedaba5dfdef363e469498a3"
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "Original archive retained unchanged under input/archives/.",
+    "Archive PDFs and SI files are extracted by paper into input/papers/<document_id>/.",
+    "The two individually supplied PDFs retain their original filenames and are assigned DOC008/DOC009.",
+    "No LLM extraction output has been generated yet; offline Document IR and route-plan outputs are stored under output/.",
+    "Schema and route-manifest paths identify the current development candidate; offline Document IR and route-plan smoke outputs are available under output/. No LLM extraction has been run."
+  ],
+  "runtime_routing_manifest": "docs/expert_feedback/normalized/domain_registry_runtime_v0_4.yaml",
+  "baseline_status": "OFFLINE_PREPROCESS_ROUTE_SMOKE_PASS_LLM_NOT_RUN_PRODUCTION_NOT_CONNECTED"
+}

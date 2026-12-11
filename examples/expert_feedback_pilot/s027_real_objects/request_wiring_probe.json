@@ -1,0 +1,100 @@
+{
+ "status": "RUN",
+ "probe": "P5-S02.7 T02 样品身份通道进入实际请求",
+ "llm_calls_made": 0,
+ "channel_version": "p5_s027_t02_sample_identity_channel_v1",
+ "transport": "stubbed in-process client for the recovery stage: request bytes measured, 0 paid calls",
+ "request_builder": "pilot_llm_workflow.attach_sample_identity_channel/build_messages/measure_request + auto_recovery_engine.recover_unit_group",
+ "chunk_source": "runner build_profile_contexts + make_chunks, first in-scope profile per document",
+ "documents_probed": [
+  "DOC009",
+  "FU003",
+  "FU001-SI1"
+ ],
+ "notes": [
+  "FU003:mechanism_argument_and_evidence:SKIPPED_UNDECLARED_TYPES['Assertion']"
+ ],
+ "per_chunk": [
+  {
+   "document_id": "DOC009",
+   "profile_id": "characterization_measurement",
+   "chunk_units": 27,
+   "channel_status": "OK",
+   "objects_in_channel": 12,
+   "sample_context_json_chars": 25888,
+   "sample_context_injected": true,
+   "payload_key_in_user_text": true,
+   "payload_matches_channel": true,
+   "system_names_exit_codes": true,
+   "citable_added_off_chunk": 16,
+   "off_chunk_citable_all_in_set": true,
+   "request_total_chars": 43430,
+   "json_envelope_chars": 173,
+   "contract_branch_payload_key_present": true,
+   "contract_branch_system_names_exit_codes": true
+  },
+  {
+   "document_id": "FU003",
+   "profile_id": "characterization_measurement",
+   "chunk_units": 18,
+   "channel_status": "OK",
+   "objects_in_channel": 8,
+   "sample_context_json_chars": 12227,
+   "sample_context_injected": true,
+   "payload_key_in_user_text": true,
+   "payload_matches_channel": true,
+   "system_names_exit_codes": true,
+   "citable_added_off_chunk": 5,
+   "off_chunk_citable_all_in_set": true,
+   "request_total_chars": 29463,
+   "json_envelope_chars": 173,
+   "contract_branch_payload_key_present": true,
+   "contract_branch_system_names_exit_codes": true
+  },
+  {
+   "document_id": "FU001-SI1",
+   "profile_id": "catalyst_composition_and_preparation",
+   "chunk_units": 36,
+   "channel_status": "OK",
+   "objects_in_channel": 12,
+   "sample_context_json_chars": 17825,
+   "sample_context_injected": true,
+   "payload_key_in_user_text": true,
+   "payload_matches_channel": true,
+   "system_names_exit_codes": true,
+   "citable_added_off_chunk": 5,
+   "off_chunk_citable_all_in_set": true,
+   "request_total_chars": 30874,
+   "json_envelope_chars": 173,
+   "contract_branch_payload_key_present": true,
+   "contract_branch_system_names_exit_codes": true
+  }
+ ],
+ "negative_control_off_switch": {
+  "document_id": "DOC009",
+  "status": "DISABLED_BY_ENV",
+  "payload_key_present": false,
+  "sample_context_json_chars": 0
+ },
+ "negative_control_ok": true,
+ "contract_branch_ok": true,
+ "recovery_stage": {
+  "status": "RUN",
+  "document_id": "DOC009",
+  "profile_id": "characterization_measurement",
+  "transport_calls": 1,
+  "group_outcome": "OK",
+  "channel_status": "OK",
+  "expected_build_status": "OK",
+  "sample_context_json_chars": 25888,
+  "payload_key_in_user_text": true,
+  "payload_matches_t02_register": true,
+  "citable_added_off_chunk": 16
+ },
+ "recovery_stage_ok": true,
+ "chars_sum": 55940,
+ "chars_min": 12227,
+ "chars_max": 25888,
+ "all_chunks_carry_context": true,
+ "semantics": "字符数由 measure_request 从序列化后的报文测得，不是构造意图；关闭开关后必须同时为 0，否则说明通道写死在报文里。"
+}

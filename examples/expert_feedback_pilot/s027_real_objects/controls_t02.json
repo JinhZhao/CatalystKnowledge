@@ -1,0 +1,203 @@
+{
+ "checks": [
+  {
+   "id": "T02-A1",
+   "status": "PASS",
+   "detail": "M49(30) kind=CONCRETE_SAMPLE"
+  },
+  {
+   "id": "T02-A2",
+   "status": "PASS",
+   "detail": "M56(50) kind=CONCRETE_SAMPLE"
+  },
+  {
+   "id": "T02-A3",
+   "status": "PASS",
+   "detail": "Ni-Pd/CeO2 kind=CONCRETE_SAMPLE"
+  },
+  {
+   "id": "T02-A4",
+   "status": "PASS",
+   "detail": "Ni/La-1 kind=CONCRETE_SAMPLE"
+  },
+  {
+   "id": "T02-A5",
+   "status": "PASS",
+   "detail": "NiO/La(OH)3 前驱体标签在场 kind=SAMPLE_FAMILY"
+  },
+  {
+   "id": "T02-A6",
+   "status": "PASS",
+   "detail": "M-0.17B kind=CONCRETE_SAMPLE"
+  },
+  {
+   "id": "T02-A7",
+   "status": "PASS",
+   "detail": "M56(30)/M56(50) 各自成条：True/True，绑定资格 True/True"
+  },
+  {
+   "id": "T02-A8",
+   "status": "PASS",
+   "detail": "骨架族名 MCM-56 kind=SAMPLE_FAMILY（族级绑定，层级上限 MEDIUM）"
+  },
+  {
+   "id": "T02-B1",
+   "status": "PASS",
+   "detail": "boric acid / H3BO3 不作为样品绑定对象"
+  },
+  {
+   "id": "T02-B2",
+   "status": "PASS",
+   "detail": "通用称谓 spent/fresh catalyst 不作为样品绑定对象"
+  },
+  {
+   "id": "T02-B3",
+   "status": "PASS",
+   "detail": "仪器型号不作为样品绑定对象"
+  },
+  {
+   "id": "T02-B4",
+   "status": "PASS",
+   "detail": "气氛比/组成比/价态对不作样品绑定：登记表命中 []；斜杠类别分布 Counter({'SAMPLE_FAMILY': 22, 'CONCRETE_SAMPLE': 12, 'COMPOSITION_RATIO': 7, 'ATMOSPHERE_OR_CARRIER_GAS': 5, 'VERBOSE_LABEL_PHRASE': 1, 'MEASUREMENT_EVENT': 1, 'OXIDATION_STATE_PAIR': 1})"
+  },
+  {
+   "id": "T02-B5",
+   "status": "PASS",
+   "detail": "表征手段并写（TG/DTA）与图表标题（Table S5. …）不作样品绑定：命中 []"
+  },
+  {
+   "id": "T02-C1",
+   "status": "PASS",
+   "detail": "凝胶组成事实：CAT3，候选 2 个，绑定 None（该单元同时点名多支样品，不得硬绑）"
+  },
+  {
+   "id": "T02-C2",
+   "status": "PASS",
+   "detail": "M56(50) 跨单元链接 2 条，出现 8 次"
+  },
+  {
+   "id": "T02-C3",
+   "status": "FAIL",
+   "detail": "SI 表 HDO 选择性事实归为 MISSING via -"
+  },
+  {
+   "id": "T02-C4-real",
+   "status": "PASS",
+   "detail": "事实级输入：引用表格元素的事实 3 条→表行候选 3（CAT2 绑定 0+0）；引用图表编号的事实 60 条→图表引用候选 74（CAT2 绑定 0+0）；文档级：全篇含样品标签的表格 5 张"
+  },
+  {
+   "id": "T02-C4-table",
+   "status": "PASS",
+   "detail": "合成表行机制 → ['M56(50)']"
+  },
+  {
+   "id": "T02-C4-figure",
+   "status": "PASS",
+   "detail": "合成图注机制（Fig. 1b→Figure 1）→ ['M49(30)']"
+  },
+  {
+   "id": "T02-C4-counterpart",
+   "status": "PASS",
+   "detail": "合成正文↔SI 机制 → ['M56(30)']"
+  },
+  {
+   "id": "T02-C5",
+   "status": "PASS",
+   "detail": "紧邻上文/小节推断一律标 WEAK，不与逐字证据同权重"
+  },
+  {
+   "id": "T02-C6",
+   "status": "PASS",
+   "detail": "族名/性能试验的绑定层级不超过 MEDIUM：Counter({('SAMPLE_FAMILY', 'MEDIUM'): 10, ('CONCRETE_SAMPLE', 'STRONG'): 7})"
+  },
+  {
+   "id": "T02-D1",
+   "status": "PASS",
+   "detail": "绑定但无证据的事实 0 条 []"
+  },
+  {
+   "id": "T02-D2",
+   "status": "PASS",
+   "detail": "证据引文与原文逐字不符 0 处 []"
+  },
+  {
+   "id": "T02-D3",
+   "status": "PASS",
+   "detail": "多个候选/无候选却被强行绑定 0 条 []"
+  },
+  {
+   "id": "T02-E1",
+   "status": "PASS",
+   "detail": "落盘 96 行 = 内存 96 行"
+  },
+  {
+   "id": "T02-E2",
+   "status": "PASS",
+   "detail": "落盘分类分布与重算一致"
+  },
+  {
+   "id": "T02-E3",
+   "status": "PASS",
+   "detail": "重算绑定数 17"
+  },
+  {
+   "id": "T02-F1",
+   "status": "PASS",
+   "detail": "最大通道载荷 23401 字符"
+  },
+  {
+   "id": "T02-F2",
+   "status": "PASS",
+   "detail": "被条数上限截断的对象已计入 channel_stats（不静默丢弃）"
+  },
+  {
+   "id": "T02-F3",
+   "status": "PASS",
+   "detail": "空通道 0/12 条，其中点名了样品却没进通道的分块 []"
+  },
+  {
+   "id": "T02-F4",
+   "status": "PASS",
+   "detail": "通道载荷内重复条目 []"
+  },
+  {
+   "id": "T02-G-science_facts.jsonl",
+   "status": "PASS",
+   "detail": "science_facts.jsonl sha 未变"
+  },
+  {
+   "id": "T02-G-unified_entities.jsonl",
+   "status": "PASS",
+   "detail": "unified_entities.jsonl sha 未变"
+  },
+  {
+   "id": "T02-G-fusion_manifest.json",
+   "status": "PASS",
+   "detail": "fusion_manifest.json sha 未变"
+  },
+  {
+   "id": "T02-W1",
+   "status": "PASS",
+   "detail": "实际报文携带样品身份通道，关闭开关后为 0（阴性 True）：DOC009/characterization_measurement 25888字符 12对象 契约分支=True; FU003/characterization_measurement 12227字符 8对象 契约分支=True; FU001-SI1/catalyst_composition_and_preparation 17825字符 12对象 契约分支=True"
+  },
+  {
+   "id": "T02-W2",
+   "status": "PASS",
+   "detail": "三篇均按运行器分块探测：['DOC009', 'FU003', 'FU001-SI1'] 备注 [\"FU003:mechanism_argument_and_evidence:SKIPPED_UNDECLARED_TYPES['Assertion']\"]"
+  },
+  {
+   "id": "T02-W3",
+   "status": "PASS",
+   "detail": "恢复/定向补抽请求同样携带通道：DOC009/characterization_measurement 25888字符 寄存器逐字节一致=True 台账状态=OK 终态=OK 块外可引证=16"
+  }
+ ],
+ "pass": 37,
+ "fail": [
+  {
+   "id": "T02-C3",
+   "status": "FAIL",
+   "detail": "SI 表 HDO 选择性事实归为 MISSING via -"
+  }
+ ],
+ "unverified": []
+}

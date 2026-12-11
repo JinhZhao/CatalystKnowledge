@@ -1,0 +1,100 @@
+{
+ "definitions": {
+  "全部科学事实关联率": "已建立样品关联的科学事实 ÷ 全部科学事实（含不适用样品的事实）",
+  "适用样品关联事实的关联率": "已建立关联 ÷ 适用样品关联的事实（剔除第 5 类）",
+  "正确关联率": "分层报告，非人工专家确认。A1=样品名在被引单元逐字在场（对单元内/表行这类绑定按构造成立，不作为成绩）；A2=数值书写与该样品名所在单元同现，是有判别力的自动校验；B=与冻结参考集对同一条的样品判定不冲突，分母仅为参考集能对接上的子集；strict_both_pass=A 道与 B 道同时成立"
+ },
+ "total_facts": 96,
+ "cat5_not_applicable": 1,
+ "applicable_facts": 95,
+ "baseline": {
+  "anchored": 41,
+  "rate_all": 0.4271,
+  "rate_applicable": 0.4316
+ },
+ "t02_register": {
+  "bound_total": 17,
+  "bound_strong": 17,
+  "bound_weak": 0,
+  "rate_all": 0.1771,
+  "rate_applicable": 0.1789,
+  "cat3_resolvable_not_bound": 42,
+  "attainable_rate_applicable": 0.6211
+ },
+ "correctness": {
+  "bound_rows": 17,
+  "verbatim_tier_rows": 17,
+  "inferential_tier_rows": 0,
+  "A_verbatim_pairing_pass": 17,
+  "A_verbatim_pairing_fail": 0,
+  "A1_label_verbatim_pass": 17,
+  "A2_value_cooccurrence_pass": 12,
+  "A2_value_cooccurrence_fail": 0,
+  "A2_not_applicable_no_value_writing": 5,
+  "rate_A2": 1.0,
+  "A_pass_within_verbatim_tier": 17,
+  "rate_A_within_verbatim_tier": 1.0,
+  "rate_A": 1.0,
+  "B_joinable_with_reference_set": 3,
+  "B_pass": 2,
+  "B_conflict_or_unclaimed": 1,
+  "rate_B_within_joinable": 0.6667,
+  "strict_both_pass": 2,
+  "unobservable_against_reference_set": 14,
+  "not_checked_against_reference_set": 51
+ },
+ "category_counts": {
+  "CAT3": 68,
+  "CAT4": 10,
+  "CAT1": 17,
+  "CAT5": 1
+ },
+ "per_document": {
+  "DOC009": {
+   "facts": 42,
+   "cat5_not_applicable": 0,
+   "applicable_facts": 42,
+   "baseline_anchored": 31,
+   "t02_bound": 12,
+   "t02_bound_strong": 12,
+   "t02_bound_weak": 0,
+   "t02_cat3_resolvable": 11,
+   "verified": 2,
+   "A_pass": 12
+  },
+  "FU003": {
+   "facts": 51,
+   "cat5_not_applicable": 1,
+   "applicable_facts": 50,
+   "baseline_anchored": 10,
+   "t02_bound": 5,
+   "t02_bound_strong": 5,
+   "t02_bound_weak": 0,
+   "t02_cat3_resolvable": 31,
+   "verified": 0,
+   "A_pass": 5
+  },
+  "FU001-SI1": {
+   "facts": 3,
+   "cat5_not_applicable": 0,
+   "applicable_facts": 3,
+   "baseline_anchored": 0,
+   "t02_bound": 0,
+   "t02_bound_strong": 0,
+   "t02_bound_weak": 0,
+   "t02_cat3_resolvable": 0,
+   "verified": 0,
+   "A_pass": 0
+  }
+ },
+ "category_migration": {
+  "ANCHORED → CAT3": 28,
+  "NO_SAMPLE_NAME_IN_CITED_EVIDENCE → CAT4": 10,
+  "ANCHORED → CAT1": 13,
+  "NO_SAMPLE_NAME_IN_CITED_EVIDENCE → CAT1": 4,
+  "NO_SAMPLE_NAME_IN_CITED_EVIDENCE → CAT3": 7,
+  "AMBIGUOUS_MULTIPLE_SAMPLES_IN_CITED_EVIDENCE → CAT3": 22,
+  "AMBIGUOUS_SAMPLE_IN_SENTENCE → CAT5": 1,
+  "AMBIGUOUS_SAMPLE_IN_SENTENCE → CAT3": 11
+ }
+}
